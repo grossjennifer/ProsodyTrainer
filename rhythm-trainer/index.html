@@ -93,6 +93,7 @@
 
         <div class="rt-nav">
           <button type="button" id="rt-next" class="site-button primary" hidden>Next</button>
+          <a id="rt-onward" class="site-button" href="../rhythm-reader/" hidden>Try Rhythm Reader on your own text &rarr;</a>
         </div>
 
         <p class="rt-note">These lessons are the training used in Gross, Roldan,
@@ -323,6 +324,7 @@
       if (lede) lede.hidden = state.i > 0;      // shown on the welcome only, so questions sit higher on phones
       nextBtn.hidden = false;
       nextBtn.textContent = last && !state.feedbackFor ? 'Start again' : 'Next';
+      document.getElementById('rt-onward').hidden = !(last && !state.feedbackFor);
       focusHeading();
     }
 

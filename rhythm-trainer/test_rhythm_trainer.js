@@ -107,12 +107,13 @@ function run(pickCorrect) {
   const doc = w.document;
   const next = doc.getElementById('rt-next');
   const T = w.RhythmTrainer;
-  const seen = { feedback: 0, correct: 0, nudge: false, totalShown: null, lessonShown: {} };
+  const seen = { feedback: 0, correct: 0, nudge: false, totalShown: null, lessonShown: {}, onwardEarly: false };
   for (let guard = 0; guard < 400; guard++) {
     const st = T.state();
     const scoreEls = doc.querySelectorAll('[data-score]');
     scoreEls.forEach(s => { seen.lessonShown[s.getAttribute('data-score')] = s.textContent; });
     const radios = doc.querySelectorAll('#rt-screen input[type=radio]');
+    if (next.textContent !== 'Start again' && !doc.getElementById('rt-onward').hidden) seen.onwardEarly = true;
     if (radios.length) {
       if (!seen.nudge) {
         next.click();
@@ -130,7 +131,9 @@ function run(pickCorrect) {
     }
     if (next.textContent === 'Start again') {
       seen.finalHeading = doc.querySelector('#rt-screen h2').textContent;
+      seen.onwardAtEnd = !doc.getElementById('rt-onward').hidden;
       next.click();
+      seen.onwardAfterRestart = !doc.getElementById('rt-onward').hidden;
       seen.restarted = T.state().i === 0 && Object.keys(T.state().chosen).length === 0;
       break;
     }
@@ -154,6 +157,29 @@ ok(JSON.stringify(good.lessonShown) === JSON.stringify({ lesson1: '10', lesson2:
   `all-correct run scores 10/10/10/10/20 and total 50 (got ${JSON.stringify(good.lessonShown)})`);
 ok(/Congratulations/.test(good.finalHeading || ''), 'run ends on the congratulations screen');
 ok(good.restarted, 'Start again clears the answers and returns to the welcome');
+ok(good.onwardAtEnd && !good.onwardEarly && !good.onwardAfterRestart,
+  'the "Try Rhythm Reader" link shows on the final screen only');
+ok(/href="\.\.\/rhythm-reader\/"/.test(html.match(/<a id="rt-onward"[^>]*>/)[0]), 'the onward link goes to Rhythm Reader');
+
+// ---------------------------------------------------------------- links into the trainer from the rest of the site
+{
+  const R = path.join(DIR, '..');
+  const read = f => fs.readFileSync(path.join(R, f), 'utf8');
+  const home = read('index.html');
+  const cards = home.slice(home.indexOf('<div class="site-cards">'));
+  ok(cards.indexOf('href="rhythm-trainer/"') > -1 && cards.indexOf('href="rhythm-trainer/"') < cards.indexOf('href="rhythm-reader/"'),
+    'homepage: the Rhythm Trainer card comes first, before Rhythm Reader');
+  const order = ['rhythm-trainer/', 'rhythm-reader/', 'rhythm-reader-pro/', 'sound-spelling/']
+    .map(h => cards.search(new RegExp('<a class="site-card[^"]*" href="' + h + '"')));
+  ok(order.every((v, i) => v > -1 && (i === 0 || v > order[i - 1])), 'homepage card order: Trainer, Reader, Pro, Sound & Spelling');
+  ok(home.includes('{ "@id": "https://prosodytrainer.com/rhythm-trainer/#trainer" }'), 'homepage JSON-LD lists the trainer in hasPart');
+  const lr = read('learn/rhythm/index.html');
+  const tryIt = lr.slice(lr.indexOf('<h2>Try it</h2>'));
+  ok(tryIt.indexOf('../../rhythm-trainer/') > -1 && tryIt.indexOf('../../rhythm-trainer/') < tryIt.indexOf('../../rhythm-reader/'),
+    'Learn rhythm page: Try it points to the trainer first');
+  ok(read('rhythm-reader/index.html').includes('href="../rhythm-trainer/"'), 'Rhythm Reader links to the trainer');
+  ok(read('rhythm-reader-pro/index.html').includes('href="../rhythm-trainer/"'), 'Rhythm Reader Pro links to the trainer');
+}
 
 const bad = run(false);
 ok(bad.feedback === 50 && bad.correct === 0, 'all-wrong run: every feedback screen says "Not quite"');
