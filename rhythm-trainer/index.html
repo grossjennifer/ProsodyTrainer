@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhythm Trainer | Prosody Trainer</title>
+  <meta name="description" content="Five short lessons with Prosody Pup for hearing the rhythm of English as you read, with feedback after every answer. Nothing you choose is recorded.">
+  <link rel="canonical" href="https://prosodytrainer.com/rhythm-trainer/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#FAF6EF">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Prosody Trainer">
+  <meta property="og:title" content="Rhythm Trainer | Prosody Trainer">
+  <meta property="og:description" content="Five short lessons with Prosody Pup for hearing the rhythm of English as you read, with feedback after every answer.">
+  <meta property="og:url" content="https://prosodytrainer.com/rhythm-trainer/">
+  <meta property="og:image" content="https://prosodytrainer.com/rhythm-trainer/images/pup-hi.webp">
+  <meta property="og:image:alt" content="Prosody Pup, a husky, saying: Hi, my name is Prosody Pup.">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "@id": "https://prosodytrainer.com/rhythm-trainer/#trainer",
+    "url": "https://prosodytrainer.com/rhythm-trainer/",
+    "name": "Rhythm Trainer",
+    "description": "Five short lessons for hearing the stress and rhythm of English in print, with feedback after every answer. The training paradigm from Gross et al. (2026).",
+    "inLanguage": "en",
+    "learningResourceType": "Practice exercise",
+    "isPartOf": { "@type": "WebSite", "@id": "https://prosodytrainer.com/#website", "name": "Prosody Trainer" },
+    "author": { "@type": "Person", "@id": "https://prosodytrainer.com/#jennifer-gross", "name": "Jennifer Gross" }
+  }
+  </script>
+  <style>
+    .rt-wrap { max-width: 46rem; margin: 0 auto; padding: 1rem 0 3rem; }
+    .rt-hero { padding: 1.6rem 0 .4rem; }
+    .rt-hero h1 { margin: 0; font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.15; }
+    .rt-hero p { color: var(--ink-soft); margin: .4rem 0 0; }
+    .rt-screen { font-size: 1.2rem; line-height: 1.6; }
+    .rt-screen h2 { font-family: var(--serif); font-size: 1.6rem; line-height: 1.25; margin: 1.6rem 0 .8rem; }
+    .rt-screen h2:focus { outline: none; }
+    .rt-screen p, .rt-screen ul { margin: 0 0 1rem; }
+    .rt-screen strong { font-weight: 750; }
+    .rt-pup { display: block; margin: 1rem 0; max-width: 100%; width: auto; max-height: 22rem; border-radius: 10px; }
+    .rt-item-head { font-weight: 750; margin-top: 1.4rem; }
+    .rt-options { border: 0; margin: 1.2rem 0 0; padding: 0; }
+    .rt-option { display: flex; gap: .8rem; align-items: flex-start; margin: 0 0 .7rem; padding: .9rem 1rem;
+      border: 1px solid var(--boundary); border-radius: 10px; background: #fff; cursor: pointer; }
+    .rt-option:hover, .rt-option:focus-within { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); }
+    .rt-option input { margin-top: .45rem; width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--ink); }
+    .rt-nudge { color: #A51D21; font-weight: 650; }
+    .rt-feedback { background: #FFFFE5; border: 1px solid #D9D6A1; border-radius: 4px; padding: 20px; color: #171717; margin-top: 1.4rem; }
+    .rt-feedback p { margin: 0 0 6px; }
+    .rt-verdict { font-size: 1.6rem; color: #14652A; margin: 0 0 18px !important; }
+    .rt-verdict.is-wrong { color: #A51D21; }
+    .rt-right { color: #14652A; }
+    .rt-wrong { color: #A51D21; }
+    .rt-answer { margin-bottom: 18px !important; }
+    .rt-audio { margin: .4rem 0 1.2rem; }
+    .rt-audio audio { width: 100%; max-width: 30rem; }
+    .rt-nav { margin-top: 2rem; display: flex; gap: .8rem; flex-wrap: wrap; }
+    .rt-note { color: var(--ink-soft); font-size: .95rem; margin-top: 2.5rem; max-width: 46rem; }
+    @media (prefers-reduced-motion: reduce) { .rt-option { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+
+    <header>
+      <nav aria-label="Site navigation">
+        <a class="brand-link" href="../">Prosody Trainer<span class="dot">&#9679;</span></a>
+        <div class="site-nav-links">
+          <a href="../#tools">Tools</a>
+          <a href="../learn/">Learn</a>
+          <a href="../#science">Science</a>
+          <a href="../#research">Research</a>
+          <a href="../#about">About and contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="rt-wrap">
+        <div class="rt-hero">
+          <h1>Rhythm Trainer<span class="dot">.</span></h1>
+          <p id="rt-lede">Five short lessons with Prosody Pup. Your answers stay in this page:
+          nothing you choose is recorded or sent anywhere.</p>
+        </div>
+
+        <section id="rt-screen" class="rt-screen" aria-live="off">
+          <noscript><p>The Rhythm Trainer needs JavaScript to run its lessons.</p></noscript>
+        </section>
+
+        <div class="rt-nav">
+          <button type="button" id="rt-next" class="site-button primary" hidden>Next</button>
+        </div>
+
+        <p class="rt-note">These lessons are the training used in Gross, Roldan,
+        Kiessel, Esselink, and Dunlap (2026), <i>Reading and Writing</i>,
+        <a href="https://doi.org/10.1007/s11145-026-10840-2">doi:10.1007/s11145-026-10840-2</a>.
+        Leaving or reloading the page starts the trainer over.</p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="site-footer-top">
+        <p class="site-footer-title"><strong>Prosody Trainer</strong> &mdash;
+        making the prosody of written language visible.</p>
+        <div class="site-footer-links" role="navigation" aria-label="Footer navigation">
+          <a href="../">Home</a>
+          <a href="../#tools">Tools</a>
+          <a href="../learn/">Learn</a>
+          <a href="../#science">Science</a>
+          <a href="../#research">Research</a>
+          <a href="../#about">About and contact</a>
+        </div>
+      </div>
+      <p class="site-footer-note">&copy; 2026 Jennifer Gross. Accessibility
+      feedback is welcome at <a href="mailto:grossj@gvsu.edu">grossj@gvsu.edu</a>.</p>
+    </footer>
+
+  </div>
+
+  <script src="lessons.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var D = window.RHYTHM_TRAINER_DATA;
+    var screenEl = document.getElementById('rt-screen');
+    var nextBtn = document.getElementById('rt-next');
+    if (!D || !screenEl) return;
+
+    var STRESS = /^[A-Z’']+$/;           // a stress mark: capitals only, one syllable or word
+    var state = { i: 0, feedbackFor: null, chosen: {}, order: {} };
+
+    function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    /* Plain-language twin of a stress-marked line, for screen readers, which
+       cannot convey "PEOple" as stress. Same pattern as the Learn pages:
+       the marked line is aria-hidden, the twin is visually hidden. */
+    function stressTwin(el) {
+      var marks = [];
+      var plain = '';
+      (function walk(node, inMark) {
+        node.childNodes.forEach(function (n) {
+          if (n.nodeType === 3) {
+            var t = n.nodeValue;
+            plain += inMark ? '\u0001' + t.toLowerCase() + '\u0002' : t;
+          } else if (n.nodeName === 'BR') {
+            plain += ' ';
+          } else if (n.nodeType === 1) {
+            var isMark = n.nodeName === 'STRONG' && STRESS.test(n.textContent.trim());
+            walk(n, inMark || isMark);
+          }
+        });
+      })(el, false);
+      plain.split(/\s+/).forEach(function (word) {
+        if (word.indexOf('\u0001') < 0) return;
+        var whole = word.replace(/[\u0001\u0002]/g, '').replace(/^[^A-Za-z’']+|[^A-Za-z’']+$/g, '');
+        var re = /\u0001([^\u0002]*)\u0002/g, m;
+        while ((m = re.exec(word))) {
+          var syl = m[1].replace(/[^A-Za-z’']/g, '');
+          marks.push(syl === whole ? whole : syl + ' in ' + whole);
+        }
+      });
+      if (!marks.length) return null;
+      var text = plain.replace(/[\u0001\u0002]/g, '').replace(/\s+/g, ' ').trim();
+      return text + ' (stressed: ' + marks.join('; ') + ').';
+    }
+
+    function accessify(root) {
+      root.querySelectorAll('p, li').forEach(function (el) {
+        var twin = stressTwin(el);
+        if (!twin) return;
+        // Hide the marked text inside the element and add the twin beside it,
+        // so list items stay list items and paragraphs keep their spacing.
+        var shown = document.createElement('span');
+        shown.setAttribute('aria-hidden', 'true');
+        while (el.firstChild) shown.appendChild(el.firstChild);
+        var hidden = document.createElement('span');
+        hidden.className = 'visually-hidden';
+        hidden.textContent = twin;
+        el.appendChild(shown);
+        el.appendChild(hidden);
+      });
+    }
+
+    function score(lesson) {
+      var n = 0;
+      Object.keys(state.chosen).forEach(function (id) {
+        var it = D.items[id];
+        if ((lesson === 'total' ? it.lesson >= 2 : 'lesson' + it.lesson === lesson) &&
+            it.options[state.chosen[id]].correct) n++;
+      });
+      return n;
+    }
+
+    function shuffled(id) {
+      if (!state.order[id]) {
+        var o = D.items[id].options.map(function (_, k) { return k; });
+        for (var k = o.length - 1; k > 0; k--) {
+          var j = Math.floor(Math.random() * (k + 1)), t = o[k]; o[k] = o[j]; o[j] = t;
+        }
+        state.order[id] = o;
+      }
+      return state.order[id];
+    }
+
+    function renderAudio(part) {
+      var wrap = document.createElement('div');
+      wrap.className = 'rt-audio';
+      wrap.hidden = true;                       // shown only once the recording loads
+      var a = document.createElement('audio');
+      a.controls = true;
+      a.preload = 'metadata';
+      a.setAttribute('aria-label', part.label);
+      a.addEventListener('loadedmetadata', function () { wrap.hidden = false; });
+      a.src = part.src;
+      wrap.appendChild(a);
+      return wrap;
+    }
+
+    function renderItem(id) {
+      var it = D.items[id];
+      var frag = document.createDocumentFragment();
+      var h = document.createElement('h2');
+      h.className = 'rt-item-head';
+      h.textContent = it.heading;
+      frag.appendChild(h);
+      var stem = document.createElement('div');
+      stem.id = 'rt-stem-' + id;
+      stem.innerHTML = it.html;
+      frag.appendChild(stem);
+      var fs = document.createElement('fieldset');
+      fs.className = 'rt-options';
+      fs.setAttribute('aria-labelledby', stem.id);
+      shuffled(id).forEach(function (k, pos) {
+        var label = document.createElement('label');
+        label.className = 'rt-option';
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'rt-' + id;
+        input.value = String(k);
+        if (state.chosen[id] === k) input.checked = true;
+        var vis = document.createElement('span');
+        vis.innerHTML = it.options[k].html;
+        var twin = stressTwin(vis);
+        label.appendChild(input);
+        label.appendChild(vis);
+        if (twin) {
+          vis.setAttribute('aria-hidden', 'true');
+          var sr = document.createElement('span');
+          sr.className = 'visually-hidden';
+          sr.textContent = 'Option ' + (pos + 1) + ': ' + twin;
+          label.appendChild(sr);
+        }
+        fs.appendChild(label);
+      });
+      frag.appendChild(fs);
+      var nudge = document.createElement('p');
+      nudge.className = 'rt-nudge';
+      nudge.id = 'rt-nudge';
+      nudge.setAttribute('role', 'alert');
+      frag.appendChild(nudge);
+      return frag;
+    }
+
+    function renderFeedback(id) {
+      var it = D.items[id];
+      var chose = it.options[state.chosen[id]];
+      var ok = chose.correct;
+      var right = it.options.filter(function (o) { return o.correct; })[0];
+      var wrong = it.options.filter(function (o) { return !o.correct; })[0];
+      var box = document.createElement('div');
+      box.className = 'rt-feedback';
+      box.innerHTML =
+        '<h2 class="rt-item-head" style="margin:0 0 12px;font-family:inherit;font-size:1.2rem">' + esc(it.heading) + '</h2>' +
+        '<p class="rt-verdict' + (ok ? '' : ' is-wrong') + '"><strong>' +
+          (ok ? '1/1 — Correct!' : '0/1 — Not quite. Review the correct rhythm below.') + '</strong></p>' +
+        '<p class="rt-right"><strong>✓ Correct answer</strong>' + (ok ? ' (your choice)' : '') + '</p>' +
+        '<p class="rt-right rt-answer">' + right.html + '</p>' +
+        '<p class="rt-wrong"><strong>✗ Incorrect answer</strong>' + (ok ? '' : ' (your choice)') + '</p>' +
+        '<p class="rt-wrong" style="margin:0">' + wrong.html + '</p>';
+      accessify(box);
+      return box;
+    }
+
+    function focusHeading() {
+      var h = screenEl.querySelector('h2');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      window.scrollTo(0, 0);
+    }
+
+    function render() {
+      screenEl.innerHTML = '';
+      var last = state.i === D.screens.length - 1;
+      if (state.feedbackFor) {
+        screenEl.appendChild(renderFeedback(state.feedbackFor));
+      } else {
+        D.screens[state.i].parts.forEach(function (part) {
+          if (part.type === 'html') {
+            var div = document.createElement('div');
+            div.innerHTML = part.html;
+            div.querySelectorAll('[data-score]').forEach(function (s) {
+              s.textContent = String(score(s.getAttribute('data-score')));
+            });
+            accessify(div);
+            screenEl.appendChild(div);
+          } else if (part.type === 'image') {
+            var img = document.createElement('img');
+            img.className = 'rt-pup';
+            img.src = part.src;
+            img.alt = part.alt;
+            screenEl.appendChild(img);
+          } else if (part.type === 'audio') {
+            screenEl.appendChild(renderAudio(part));
+          } else if (part.type === 'item') {
+            screenEl.appendChild(renderItem(part.id));
+          }
+        });
+      }
+      var lede = document.getElementById('rt-lede');
+      if (lede) lede.hidden = state.i > 0;      // shown on the welcome only, so questions sit higher on phones
+      nextBtn.hidden = false;
+      nextBtn.textContent = last && !state.feedbackFor ? 'Start again' : 'Next';
+      focusHeading();
+    }
+
+    function currentItem() {
+      if (state.feedbackFor) return null;
+      var p = D.screens[state.i].parts.filter(function (x) { return x.type === 'item'; })[0];
+      return p ? p.id : null;
+    }
+
+    nextBtn.addEventListener('click', function () {
+      var id = currentItem();
+      if (id) {
+        var picked = screenEl.querySelector('input[name="rt-' + id + '"]:checked');
+        if (!picked) {
+          document.getElementById('rt-nudge').textContent = 'Choose one of the two options, then select Next.';
+          return;
+        }
+        state.chosen[id] = Number(picked.value);
+        if (D.items[id].feedback) { state.feedbackFor = id; render(); return; }
+      }
+      state.feedbackFor = null;
+      if (state.i === D.screens.length - 1) {
+        state = { i: 0, feedbackFor: null, chosen: {}, order: {} };
+      } else {
+        state.i++;
+      }
+      render();
+    });
+
+    render();
+    window.RhythmTrainer = { state: function () { return state; }, score: score, stressTwin: stressTwin };
+  })();
+  </script>
+</body>
+</html>
