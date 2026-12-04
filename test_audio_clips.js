@@ -55,21 +55,32 @@ if (JSDOM) {
 } else {
   console.log('NOTE: jsdom not installed; the click behaviour was not exercised.');
 }
-// The rhythm page: the two recorded beats, on the trochee and iamb examples.
+// The rhythm page: the two recorded beats on the opening examples, and a
+// recorded line on each of the four shapes used in the 2026 training.
 const rhythm = fs.readFileSync(at('learn/rhythm/index.html'), 'utf8');
 const beats = rhythm.match(/<button class="learn-audio"[^>]*>/g) || [];
-ok(beats.length === 2, 'two beat buttons on the rhythm page');
-for (const [i, clip, label] of [[0, 'audio/dum-da.mp3', 'Hear DUM-da, a strong-weak beat'],
-                                [1, 'audio/da-dum.mp3', 'Hear da-DUM, a weak-strong beat']]) {
-  ok(beats[i].includes('data-audio="../../' + clip + '"'), 'button ' + i + ' names ' + clip);
-  ok(beats[i].includes('aria-label="' + label + '"'), 'button ' + i + ' says what it plays');
-  ok(/\shidden>/.test(beats[i]), 'hidden in the served markup');
+ok(beats.length === 6, 'six audio buttons on the rhythm page (got ' + beats.length + ')');
+const expected = [
+  ['audio/da-dum.mp3', 'Hear da-DUM, a weak-strong beat', 'BAND</span>'],
+  ['audio/dum-da.mp3', 'Hear DUM-da, a strong-weak beat', 'DRA</span>'],
+  ['rhythm-trainer/audio/strong-weak.mp3', 'Hear the line: Jack fell down and broke his crown', 'JACK</span>'],
+  ['rhythm-trainer/audio/weak-strong.mp3', 'Hear the line: the mouse ran up the clock', 'MOUSE</span>'],
+  ['rhythm-trainer/audio/weak-weak-strong.mp3', 'Hear the line: you have brains in your head, you have feet in your shoes', 'BRAINS</span>'],
+  ['rhythm-trainer/audio/strong-weak-weak.mp3', 'Hear the line: all the king&rsquo;s horses and all the king&rsquo;s men', 'HOR</span>'],
+];
+expected.forEach(([clip, label, anchor], i) => {
+  ok(beats[i] && beats[i].includes('data-audio="../../' + clip + '"'), 'button ' + i + ' names ' + clip);
+  ok(beats[i] && beats[i].includes('aria-label="' + label + '"'), 'button ' + i + ' says what it plays');
+  ok(beats[i] && /\shidden>/.test(beats[i]), 'button ' + i + ' hidden in the served markup');
   ok(fs.existsSync(at(clip)) && fs.statSync(at(clip)).size > 2000, clip + ' exists');
-}
-ok(rhythm.indexOf('dum-da.mp3') > rhythm.indexOf('JACK</span>') &&
-   rhythm.indexOf('dum-da.mp3') < rhythm.indexOf('MOUSE</span>'), 'DUM-da sits with the strong-weak example');
-ok(rhythm.indexOf('da-dum.mp3') > rhythm.indexOf('MOUSE</span>') &&
-   rhythm.indexOf('da-dum.mp3') < rhythm.indexOf('BRAINS</span>'), 'da-DUM sits with the weak-strong example');
+  // each button sits inside the example it plays: after that example's line, before the next example
+  const at_ = rhythm.indexOf('data-audio="../../' + clip + '"');
+  const start = rhythm.lastIndexOf('<div class="learn-example">', at_);
+  ok(start > -1 && rhythm.indexOf(anchor, start) > -1 && rhythm.indexOf(anchor, start) < at_ &&
+     rhythm.indexOf('</div>', start) > at_, clip + ' sits with its example');
+});
+ok(!rhythm.slice(rhythm.indexOf('there <span class="learn-stress">ONCE'), rhythm.indexOf('Five is a modelling decision')).includes('learn-audio'),
+  'no recording claimed for the amphibrach, which has none');
 ok(/\.learn-example\.is-sounding \.learn-audio/.test(fs.readFileSync(at('site.css'), 'utf8')), 'sounding state is styled');
 if (JSDOM) {
   const played = [];
@@ -79,12 +90,12 @@ if (JSDOM) {
         this.pause = () => {}; this.play = () => { played.push(src); return Promise.resolve(); }; };
     } });
   const live = Array.from(dom.window.document.querySelectorAll('.learn-audio'));
-  ok(live.length === 2 && live.every(b => !b.hidden), 'beat buttons are visible once the script has run');
-  live[1].click();
-  ok(played.length === 1 && /da-dum\.mp3$/.test(played[0]), 'a click plays that beat');
-  ok(live[1].closest('.learn-example').classList.contains('is-sounding'), 'the example is marked while it sounds');
+  ok(live.length === 6 && live.every(b => !b.hidden), 'all six buttons are visible once the script has run');
   live[0].click();
-  ok(!live[1].closest('.learn-example').classList.contains('is-sounding'), 'starting the other beat settles the first');
-  ok(/dum-da\.mp3$/.test(played[1]), 'the second click plays the other beat');
+  ok(played.length === 1 && /da-dum\.mp3$/.test(played[0]), 'a click plays that beat');
+  ok(live[0].closest('.learn-example').classList.contains('is-sounding'), 'the example is marked while it sounds');
+  live[5].click();
+  ok(!live[0].closest('.learn-example').classList.contains('is-sounding'), 'starting another clip settles the first');
+  ok(/rhythm-trainer\/audio\/strong-weak-weak\.mp3$/.test(played[1]), 'the line recordings play from the trainer folder');
 }
 console.log(`test_audio_clips.js: ${checks} checks passed.`);
