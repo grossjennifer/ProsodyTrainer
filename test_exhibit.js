@@ -161,6 +161,12 @@ check("JSON-LD parses and exposes a @graph", (function () {
 check("Person node names Jennifer Gross", html.includes('"name": "Jennifer Gross"'));
 check("Person sameAs points at the live faculty profile", html.includes('"https://www.gvsu.edu/psychology/gross-jennifer-209"'));
 check("GVSU affiliation declared", html.includes("CollegeOrUniversity") && html.includes("Grand Valley State University"));
+{
+  const card = html.slice(html.indexOf('<h3>Intonation Game</h3>'), html.indexOf('</article>', html.indexOf('<h3>Intonation Game</h3>')));
+  check("Intonation Game card: adopted wording", card.includes('Hear how the shape of a sound carries its meaning. Short robotic sounds, with no words, leave only the rise and fall of the voice. Practice identifying emotions, questions, statements, and other vocal cues, with feedback.'));
+  check("Intonation Game card: no claim about silent reading, no repeated status line", !/silent reading/.test(card) && !card.includes('site-status-note'));
+  check("Intonation Game card: still marked in development and not linked", html.lastIndexOf('In development', html.indexOf('<h3>Intonation Game</h3>')) > html.indexOf('href="sound-spelling/"') && !/<a [^>]*>[^]*<h3>Intonation Game/.test(card));
+}
 check("all four live tools in structured data", ["rhythm-trainer/#trainer", "rhythm-reader/#tool", "rhythm-reader-pro/#tool", "sound-spelling/#tool"].every(id => html.includes(id)));
 {
   const hero = html.slice(html.indexOf('class="site-cta-row"'));
