@@ -161,7 +161,14 @@ check("JSON-LD parses and exposes a @graph", (function () {
 check("Person node names Jennifer Gross", html.includes('"name": "Jennifer Gross"'));
 check("Person sameAs points at the live faculty profile", html.includes('"https://www.gvsu.edu/psychology/gross-jennifer-209"'));
 check("GVSU affiliation declared", html.includes("CollegeOrUniversity") && html.includes("Grand Valley State University"));
-check("all three live tools in structured data", ["rhythm-reader/#tool", "rhythm-reader-pro/#tool", "sound-spelling/#tool"].every(id => html.includes(id)));
+check("all four live tools in structured data", ["rhythm-trainer/#trainer", "rhythm-reader/#tool", "rhythm-reader-pro/#tool", "sound-spelling/#tool"].every(id => html.includes(id)));
+{
+  const hero = html.slice(html.indexOf('class="site-cta-row"'));
+  check("hero leads with the Rhythm Trainer", /^[^]*?<a class="site-button primary" href="rhythm-trainer\/">/.test(hero) && hero.indexOf('rhythm-trainer/') < hero.indexOf('rhythm-reader/'));
+  check("welcome tour ends on the Rhythm Trainer", /final-cta-button" href="rhythm-trainer\/"/.test(html));
+  const pub = html.slice(html.indexOf('10.1007/s11145-026-10840-2">View publication'));
+  check("2026 paper links to the training", pub.slice(0, pub.indexOf('</article>')).includes('href="rhythm-trainer/"'));
+}
 check("three DOIs cited in structured data", ["10.1007/s11145-026-10840-2", "10.1002/rrq.198", "10.1002/rrq.67"].every(doi => html.includes(doi)));
 
 console.log(`\n${passed} passed, ${failed} failed`);

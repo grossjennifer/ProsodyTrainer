@@ -334,6 +334,14 @@ check("every DOI on the stress page is one I verified against the article", (fun
 check("stress page links into the tools",
   stress.includes('href="../../rhythm-reader/"') &&
   stress.includes('href="../../rhythm-reader-pro/"'));
+{
+  const tryIt = stress.slice(stress.indexOf('<h2>Try it</h2>'));
+  check("stress page: Try it points to the Rhythm Trainer first",
+    tryIt.indexOf('href="../../rhythm-trainer/"') > -1 &&
+    tryIt.indexOf('href="../../rhythm-trainer/"') < tryIt.indexOf('href="../../rhythm-reader/"'));
+}
+check("rhythm page links the 2026 training materials to the trainer",
+  rhythm.includes('<a href="../../rhythm-trainer/">training materials</a> for the 2026 study'));
 check("stress page links back to the hub", stress.includes('href="../"'));
 check("phrasing page cross-links to stress",
   phrasing.includes('<a href="../stress/">Stress</a>'));
