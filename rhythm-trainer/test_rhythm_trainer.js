@@ -102,7 +102,8 @@ function boot() {
   return w;
 }
 
-function run(pickCorrect) {
+function run(pickCorrect, opts) {
+  opts = opts || {};
   const w = boot();
   const doc = w.document;
   const next = doc.getElementById('rt-next');
@@ -115,11 +116,18 @@ function run(pickCorrect) {
     const radios = doc.querySelectorAll('#rt-screen input[type=radio]');
     if (next.textContent !== 'Start again' && !doc.getElementById('rt-onward').hidden) seen.onwardEarly = true;
     if (radios.length) {
-      if (!seen.nudge) {
-        next.click();
-        seen.nudge = /Choose one/.test(doc.getElementById('rt-nudge').textContent) && T.state().i === st.i;
-      }
       const id = radios[0].name.slice(3);
+      if (opts.skip) {
+        if (opts.enter) doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        else next.click();
+        seen.skipped = (seen.skipped || 0) + 1;
+        if (T.state().feedbackFor) {
+          seen.feedback++;
+          if (/0\/1 — Skipped\. Here is the correct rhythm\./.test(doc.getElementById('rt-screen').textContent)) seen.skipNotice = (seen.skipNotice || 0) + 1;
+          if (/your choice/.test(doc.getElementById('rt-screen').textContent)) seen.claimedChoice = true;
+        }
+        continue;
+      }
       const want = w.RHYTHM_TRAINER_DATA.items[id].options.findIndex(o => o.correct === pickCorrect);
       Array.from(radios).find(r => Number(r.value) === want).checked = true;
       next.click();
@@ -150,7 +158,6 @@ function run(pickCorrect) {
   ok(shownFirst && lede.hidden, 'the "nothing is recorded" line shows on the welcome screen, then steps aside');
 }
 const good = run(true);
-ok(good.nudge, 'Next without a choice asks for one and stays on the question');
 ok(good.feedback === 50, `feedback screen after each of the 50 practice items (got ${good.feedback})`);
 ok(good.correct === 50, 'all-correct run: every feedback screen says "1/1 — Correct!"');
 ok(JSON.stringify(good.lessonShown) === JSON.stringify({ lesson1: '10', lesson2: '10', lesson3: '10', lesson4: '10', lesson5: '20', total: '50' }),
@@ -179,6 +186,28 @@ ok(/href="\.\.\/rhythm-reader\/"/.test(html.match(/<a id="rt-onward"[^>]*>/)[0])
     'Learn rhythm page: Try it points to the trainer first');
   ok(read('rhythm-reader/index.html').includes('href="../rhythm-trainer/"'), 'Rhythm Reader links to the trainer');
   ok(read('rhythm-reader-pro/index.html').includes('href="../rhythm-trainer/"'), 'Rhythm Reader Pro links to the trainer');
+}
+
+// ---------------------------------------------------------------- skipping
+const skip = run(true, { skip: true });
+ok(skip.skipped === 60, `every question can be skipped with Next (skipped ${skip.skipped})`);
+ok(skip.feedback === 50 && skip.skipNotice === 50, 'a skipped practice item still shows the correct rhythm, marked "Skipped"');
+ok(!skip.claimedChoice, 'a skipped item never claims "your choice"');
+ok(Object.values(skip.lessonShown).every(v => v === '0'), 'skipped items score as not correct');
+ok(/Congratulations/.test(skip.finalHeading || ''), 'a skip-everything run still reaches the end');
+const skipEnter = run(true, { skip: true, enter: true });
+ok(skipEnter.skipped === 60 && /Congratulations/.test(skipEnter.finalHeading || ''), 'Enter advances like Next, through the whole trainer');
+{
+  const w = boot(); const doc = w.document; const T = w.RhythmTrainer;
+  const enter = el => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  const next = doc.getElementById('rt-next');
+  enter(next);
+  ok(T.state().i === 0, 'Enter on the Next button does not double-advance (the button handles its own Enter)');
+  for (let g = 0; g < 400 && T.state().i < w.RHYTHM_TRAINER_DATA.screens.length - 1; g++) next.click();
+  enter(doc.body);
+  ok(T.state().i === w.RHYTHM_TRAINER_DATA.screens.length - 1, 'Enter on the last screen does not restart the trainer');
+  ok(!/rt-nudge|Choose one of the two options/.test(html), 'no "choose an option" prompt left in the page');
+  ok(/You can skip any question by selecting Next\./.test(doc.getElementById('rt-lede').textContent), 'the welcome screen says questions can be skipped');
 }
 
 const bad = run(false);

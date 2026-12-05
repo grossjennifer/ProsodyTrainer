@@ -48,7 +48,6 @@
       border: 1px solid var(--boundary); border-radius: 10px; background: #fff; cursor: pointer; }
     .rt-option:hover, .rt-option:focus-within { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); }
     .rt-option input { margin-top: .45rem; width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--ink); }
-    .rt-nudge { color: #A51D21; font-weight: 650; }
     .rt-feedback { background: #FFFFE5; border: 1px solid #D9D6A1; border-radius: 4px; padding: 20px; color: #171717; margin-top: 1.4rem; }
     .rt-feedback p { margin: 0 0 6px; }
     .rt-verdict { font-size: 1.6rem; color: #14652A; margin: 0 0 18px !important; }
@@ -84,7 +83,8 @@
         <div class="rt-hero">
           <h1>Rhythm Trainer<span class="dot">.</span></h1>
           <p id="rt-lede">Five short lessons with Prosody Pup. Your answers stay in this page:
-          nothing you choose is recorded or sent anywhere.</p>
+          nothing you choose is recorded or sent anywhere.
+          You can skip any question by selecting Next.</p>
         </div>
 
         <section id="rt-screen" class="rt-screen" aria-live="off">
@@ -258,18 +258,13 @@
         fs.appendChild(label);
       });
       frag.appendChild(fs);
-      var nudge = document.createElement('p');
-      nudge.className = 'rt-nudge';
-      nudge.id = 'rt-nudge';
-      nudge.setAttribute('role', 'alert');
-      frag.appendChild(nudge);
       return frag;
     }
 
     function renderFeedback(id) {
       var it = D.items[id];
-      var chose = it.options[state.chosen[id]];
-      var ok = chose.correct;
+      var skipped = state.chosen[id] === undefined;
+      var ok = !skipped && it.options[state.chosen[id]].correct;
       var right = it.options.filter(function (o) { return o.correct; })[0];
       var wrong = it.options.filter(function (o) { return !o.correct; })[0];
       var box = document.createElement('div');
@@ -277,10 +272,10 @@
       box.innerHTML =
         '<h2 class="rt-item-head" style="margin:0 0 12px;font-family:inherit;font-size:1.2rem">' + esc(it.heading) + '</h2>' +
         '<p class="rt-verdict' + (ok ? '' : ' is-wrong') + '"><strong>' +
-          (ok ? '1/1 — Correct!' : '0/1 — Not quite. Review the correct rhythm below.') + '</strong></p>' +
+          (ok ? '1/1 — Correct!' : skipped ? '0/1 — Skipped. Here is the correct rhythm.' : '0/1 — Not quite. Review the correct rhythm below.') + '</strong></p>' +
         '<p class="rt-right"><strong>✓ Correct answer</strong>' + (ok ? ' (your choice)' : '') + '</p>' +
         '<p class="rt-right rt-answer">' + right.html + '</p>' +
-        '<p class="rt-wrong"><strong>✗ Incorrect answer</strong>' + (ok ? '' : ' (your choice)') + '</p>' +
+        '<p class="rt-wrong"><strong>✗ Incorrect answer</strong>' + (ok || skipped ? '' : ' (your choice)') + '</p>' +
         '<p class="rt-wrong" style="margin:0">' + wrong.html + '</p>';
       accessify(box);
       return box;
@@ -338,11 +333,8 @@
       var id = currentItem();
       if (id) {
         var picked = screenEl.querySelector('input[name="rt-' + id + '"]:checked');
-        if (!picked) {
-          document.getElementById('rt-nudge').textContent = 'Choose one of the two options, then select Next.';
-          return;
-        }
-        state.chosen[id] = Number(picked.value);
+        if (picked) state.chosen[id] = Number(picked.value);   // no choice = skipped; scored as not correct
+        else delete state.chosen[id];
         if (D.items[id].feedback) { state.feedbackFor = id; render(); return; }
       }
       state.feedbackFor = null;
@@ -352,6 +344,15 @@
         state.i++;
       }
       render();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('button, a, audio, summary, textarea, [contenteditable]')) return;
+      if (nextBtn.hidden || nextBtn.textContent === 'Start again') return;
+      e.preventDefault();
+      nextBtn.click();
     });
 
     render();
