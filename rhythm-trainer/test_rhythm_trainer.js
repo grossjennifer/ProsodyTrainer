@@ -78,7 +78,9 @@ if (missingAudio.length) console.log(`  NOTE  recordings not added yet (players 
 // ---------------------------------------------------------------- page source
 const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|<form/.test(html),
-  'the page stores nothing and sends nothing');
+  'the page stores nothing and sends no answers');
+ok((html.match(/<script[^>]*\ssrc="(https?:)?\/\/[^"]*"/g) || []).length === 1 && html.includes('gc.zgo.at/count.js'),
+  'the only outside script is the anonymous visit counter');
 ok(/nothing you choose is recorded/i.test(html), 'the page tells visitors nothing is recorded');
 const navDoc = new JSDOM(html).window.document;
 const nav = navDoc.querySelector('nav[aria-label="Site navigation"]');
@@ -99,7 +101,7 @@ function boot() {
   w.HTMLMediaElement.prototype.load = function () {};
   w.scrollTo = function () {};
   w.eval(fs.readFileSync(path.join(DIR, 'lessons.js'), 'utf8'));
-  w.eval(html.match(/<script>\s*([\s\S]*?)<\/script>\s*<\/body>/)[1]);
+  w.eval(html.match(/<script>\s*([\s\S]*?)<\/script>\s*(?:<script data-goatcounter[^>]*><\/script>\s*)?<\/body>/)[1]);
   return w;
 }
 

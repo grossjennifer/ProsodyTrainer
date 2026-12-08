@@ -621,7 +621,8 @@ check("map styles live in the shared sheet, not inline",
   shared.includes(".learn-map") && shared.includes(".learn-map-root") &&
   !hub.includes("<style>"));
 check("only the focus and rhythm pages carry script; the rest are static", (function () {
-  const bare = page => (page.match(/<script(?![^>]*ld\+json)/g) || []).length;
+  // page code only: structured data and the anonymous visit counter are not page code
+  const bare = page => (page.match(/<script(?![^>]*ld\+json)(?![^>]*data-goatcounter)/g) || []).length;
   return [hub, stress, phrasing].every(p => bare(p) === 0) && bare(focus) === 1 && bare(rhythm) === 1;
 })());
 check("rhythm page script only reveals and plays the two recorded beats", (function () {
