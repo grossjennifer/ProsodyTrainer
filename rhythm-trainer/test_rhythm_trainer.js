@@ -7,8 +7,9 @@
  * Guards: the lesson content generated from the Qualtrics export (counts,
  * one correct answer per item, the approved corrections, the dropped
  * feedback questions); every image on disk with real alt text; the page's
- * behaviour, run in jsdom (an answer is required, feedback after each
- * answer in Lessons 2 to 5, lesson scores and the total of 50); the
+ * behaviour, run in jsdom (questions can be skipped, feedback after each
+ * answer in Lessons 2 to 5, lesson scores and the total of 50; Back with
+ * locked answers, the browser's back button, the lesson menu); the
  * screen-reader twins for stress marking; and that the page stores and
  * sends nothing. Missing recordings are reported, not failed, until the
  * four audio files are added. Exits non-zero on any failure.
@@ -113,6 +114,7 @@ function run(pickCorrect, opts) {
     const st = T.state();
     const scoreEls = doc.querySelectorAll('[data-score]');
     scoreEls.forEach(s => { seen.lessonShown[s.getAttribute('data-score')] = s.textContent; });
+    if (doc.querySelector('#rt-screen [data-score="total"]')) seen.totalText = doc.getElementById('rt-screen').textContent;
     const radios = doc.querySelectorAll('#rt-screen input[type=radio]');
     if (next.textContent !== 'Start again' && !doc.getElementById('rt-onward').hidden) seen.onwardEarly = true;
     if (radios.length) {
@@ -163,6 +165,7 @@ ok(good.correct === 50, 'all-correct run: every feedback screen says "1/1 — Co
 ok(JSON.stringify(good.lessonShown) === JSON.stringify({ lesson1: '10', lesson2: '10', lesson3: '10', lesson4: '10', lesson5: '20', total: '50' }),
   `all-correct run scores 10/10/10/10/20 and total 50 (got ${JSON.stringify(good.lessonShown)})`);
 ok(/Congratulations/.test(good.finalHeading || ''), 'run ends on the congratulations screen');
+ok(/Total practice score \(Lessons 2–5\): 50 out of 50\./.test(good.totalText || ''), 'a full run keeps the published wording: (Lessons 2–5) … out of 50');
 ok(good.restarted, 'Start again clears the answers and returns to the welcome');
 ok(good.onwardAtEnd && !good.onwardEarly && !good.onwardAfterRestart,
   'the "Try Rhythm Reader" link shows on the final screen only');
@@ -235,5 +238,96 @@ items.forEach(it => it.options.forEach(o => {
 }));
 ok(twinned === 120, `all 120 options have a screen-reader twin (got ${twinned})`);
 
-console.log(`\ntest_rhythm_trainer.js: ${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+// ---------------------------------------------------------------- Back, browser back, lesson menu
+const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const w = boot(); const doc = w.document; const T = w.RhythmTrainer; const DD = w.RHYTHM_TRAINER_DATA;
+  const next = doc.getElementById('rt-next'), back = doc.getElementById('rt-back'), jump = doc.getElementById('rt-jump');
+  const startOf = n => DD.screens.findIndex(sc => sc.block.startsWith('Lesson ' + n + ' '));
+
+  // the menu
+  const btns = Array.from(doc.querySelectorAll('#rt-jump-list button'));
+  ok(btns.length === 5 && btns.every((b, k) => b.getAttribute('data-lesson') === String(k + 1) && b.textContent.startsWith('Lesson ' + (k + 1) + ': ')),
+    'lesson menu lists Lessons 1 to 5 in order, with their names');
+  ok(btns[0].textContent === 'Lesson 1: Initial rhythm assessment', 'menu names come from the lesson data');
+  ok(!jump.hidden && back.hidden, 'welcome: lesson menu shown, Back hidden');
+
+  next.click();
+  ok(jump.hidden && !back.hidden, 'after the welcome: menu hidden, Back shown');
+  back.click(); await tick();
+  ok(T.state().i === 0 && T.pos() === 0 && back.hidden, 'Back returns to the welcome');
+
+  // jump, then Back to the welcome
+  btns[2].click();
+  ok(T.state().i === startOf(3), 'menu: Lesson 3 opens at the start of Lesson 3');
+  back.click(); await tick();
+  ok(T.state().i === 0, 'Back from a jumped-to lesson returns to the welcome');
+
+  // locked answers: go to Lesson 2's first question, answer it wrong
+  btns[1].click();
+  let g = 0;
+  while (!doc.querySelector('#rt-screen input[type=radio]') && g++ < 20) next.click();
+  const id = doc.querySelector('#rt-screen input[type=radio]').name.slice(3);
+  const wrongK = DD.items[id].options.findIndex(o => !o.correct);
+  Array.from(doc.querySelectorAll('#rt-screen input[type=radio]')).find(r => Number(r.value) === wrongK).checked = true;
+  next.click();
+  ok(T.state().feedbackFor === id && /Not quite/.test(doc.getElementById('rt-screen').textContent), 'wrong answer gets its feedback');
+  back.click(); await tick();
+  const radios = Array.from(doc.querySelectorAll('#rt-screen input[type=radio]'));
+  ok(!T.state().feedbackFor && radios.length === 2 && radios.every(r => r.disabled), 'Back to an answered question: options are locked');
+  ok(radios.find(r => r.checked) && Number(radios.find(r => r.checked).value) === wrongK, 'the locked question still shows the original choice');
+  ok(/You have answered this question\. Answers cannot be changed\./.test(doc.getElementById('rt-screen').textContent), 'locked question says so');
+  radios.forEach(r => { r.checked = Number(r.value) !== wrongK; });   // try to change it anyway
+  next.click();
+  ok(T.state().chosen[id] === wrongK && /Not quite/.test(doc.getElementById('rt-screen').textContent), 'answer cannot be changed by going back');
+
+  // the browser's back button walks the same trail
+  const before = T.pos();
+  w.history.back(); await tick();
+  ok(T.pos() === before - 1 && !T.state().feedbackFor, 'browser back steps back one screen, like the Back button');
+  w.history.forward(); await tick();
+  ok(T.pos() === before && T.state().feedbackFor === id, 'browser forward returns to where you were');
+
+  // skipped questions lock too
+  next.click();
+  while (!doc.querySelector('#rt-screen input[type=radio]') && g++ < 40) next.click();
+  next.click();                                        // skip
+  back.click(); await tick();
+  ok(/You skipped this question\./.test(doc.getElementById('rt-screen').textContent), 'a skipped question is locked as skipped');
+
+  // partial runs: the total counts only the lessons done
+  async function finishFrom(n) {
+    const w2 = boot(); const d2 = w2.document; const n2 = d2.getElementById('rt-next');
+    d2.querySelector('#rt-jump-list button[data-lesson="' + n + '"]').click();
+    let totalText = '';
+    for (let k = 0; k < 400 && n2.textContent !== 'Start again'; k++) {
+      if (d2.querySelector('#rt-screen [data-score="total"]')) totalText = d2.getElementById('rt-screen').textContent;
+      const rs = Array.from(d2.querySelectorAll('#rt-screen input[type=radio]'));
+      if (rs.length) {
+        const iid = rs[0].name.slice(3);
+        const c = w2.RHYTHM_TRAINER_DATA.items[iid].options.findIndex(o => o.correct);
+        rs.find(r => Number(r.value) === c).checked = true;
+      }
+      n2.click();
+    }
+    return totalText;
+  }
+  ok(/Total practice score \(Lessons 2–5\): 50 out of 50\./.test(await finishFrom(1)), 'starting at Lesson 1 keeps the full total');
+  ok(/Total practice score \(Lessons 2–5\): 50 out of 50\./.test(await finishFrom(2)), 'skipping only the baseline keeps the full total');
+  ok(/Total practice score \(Lessons 4–5\): 30 out of 30\./.test(await finishFrom(4)), 'starting at Lesson 4: total is out of 30, labelled Lessons 4–5');
+  ok(/Total practice score \(Lesson 5\): 20 out of 20\./.test(await finishFrom(5)), 'starting at Lesson 5: total is out of 20, labelled Lesson 5');
+
+  // Start again clears the trail and history steps from the finished run do nothing
+  {
+    const w3 = boot(); const d3 = w3.document; const n3 = d3.getElementById('rt-next');
+    d3.querySelector('#rt-jump-list button[data-lesson="5"]').click();
+    for (let k = 0; k < 400 && n3.textContent !== 'Start again'; k++) n3.click();
+    n3.click();
+    ok(w3.RhythmTrainer.state().i === 0 && w3.RhythmTrainer.pos() === 0 && d3.getElementById('rt-back').hidden, 'Start again returns to a fresh welcome');
+    w3.history.back(); await tick();
+    ok(w3.RhythmTrainer.state().i === 0 && Object.keys(w3.RhythmTrainer.state().done).length === 0, 'browser back after Start again does not revive the old run');
+  }
+
+  console.log(`\ntest_rhythm_trainer.js: ${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.log('  FAIL  ' + e.stack); process.exit(1); });

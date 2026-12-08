@@ -58,6 +58,16 @@
     .rt-audio { margin: .4rem 0 1.2rem; }
     .rt-audio audio { width: 100%; max-width: 30rem; }
     .rt-nav { margin-top: 2rem; display: flex; gap: .8rem; flex-wrap: wrap; }
+    .rt-locked { color: var(--ink-soft); font-size: 1rem; font-style: italic; }
+    .rt-option.is-locked { cursor: default; background: #FAF8F3; }
+    .rt-option.is-locked:hover { border-color: var(--boundary); box-shadow: none; }
+    .rt-option.is-locked:has(input:checked) { border: 2px solid var(--ink-soft); }
+    .rt-jump { margin-top: 1.8rem; font-size: 1.05rem; }
+    .rt-jump summary { cursor: pointer; font-weight: 650; }
+    .rt-jump ul { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .5rem; }
+    .rt-jump button { font: inherit; text-align: left; width: 100%; max-width: 30rem; padding: .6rem .9rem;
+      border: 1px solid var(--boundary); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
+    .rt-jump button:hover, .rt-jump button:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); }
     .rt-note { color: var(--ink-soft); font-size: .95rem; margin-top: 2.5rem; max-width: 46rem; }
     @media (prefers-reduced-motion: reduce) { .rt-option { transition: none; } }
   </style>
@@ -92,9 +102,15 @@
         </section>
 
         <div class="rt-nav">
+          <button type="button" id="rt-back" class="site-button" hidden>Back</button>
           <button type="button" id="rt-next" class="site-button primary" hidden>Next</button>
           <a id="rt-onward" class="site-button" href="../rhythm-reader/" hidden>Try Rhythm Reader on your own text &rarr;</a>
         </div>
+
+        <details class="rt-jump" id="rt-jump" hidden>
+          <summary>Or go straight to a lesson</summary>
+          <ul id="rt-jump-list"></ul>
+        </details>
 
         <p class="rt-note">These lessons are the training used in Gross, Roldan,
         Kiessel, Esselink, and Dunlap (2026), <i>Reading and Writing</i>,
@@ -132,7 +148,8 @@
     if (!D || !screenEl) return;
 
     var STRESS = /^[A-Z’']+$/;           // a stress mark: capitals only, one syllable or word
-    var state = { i: 0, feedbackFor: null, chosen: {}, order: {} };
+    var state = { i: 0, feedbackFor: null, chosen: {}, order: {}, done: {} };
+    var backBtn = document.getElementById('rt-back');
 
     function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -196,6 +213,16 @@
       return n;
     }
 
+    // Lessons 2-5 the learner reached a question in (answered or skipped)
+    function lessonsDone() {
+      var seen = {};
+      Object.keys(state.done).forEach(function (id) { var l = D.items[id].lesson; if (l >= 2) seen[l] = true; });
+      return Object.keys(seen).map(Number).sort();
+    }
+    function itemsIn(lessons) {
+      return Object.keys(D.items).filter(function (id) { return lessons.indexOf(D.items[id].lesson) > -1; }).length;
+    }
+
     function shuffled(id) {
       if (!state.order[id]) {
         var o = D.items[id].options.map(function (_, k) { return k; });
@@ -243,6 +270,7 @@
         input.name = 'rt-' + id;
         input.value = String(k);
         if (state.chosen[id] === k) input.checked = true;
+        if (state.done[id]) { input.disabled = true; label.classList.add('is-locked'); }
         var vis = document.createElement('span');
         vis.innerHTML = it.options[k].html;
         var twin = stressTwin(vis);
@@ -258,6 +286,13 @@
         fs.appendChild(label);
       });
       frag.appendChild(fs);
+      if (state.done[id]) {
+        var lock = document.createElement('p');
+        lock.className = 'rt-locked';
+        lock.textContent = (state.chosen[id] === undefined ? 'You skipped this question.' : 'You have answered this question.') +
+          ' Answers cannot be changed. Select Next to continue.';
+        frag.appendChild(lock);
+      }
       return frag;
     }
 
@@ -300,6 +335,13 @@
             div.querySelectorAll('[data-score]').forEach(function (s) {
               s.textContent = String(score(s.getAttribute('data-score')));
             });
+            var tot = div.querySelector('[data-score="total"]');
+            var did = lessonsDone();
+            if (tot && did.length && did.length < 4) {        // started part way through: score only what was done
+              var name = did.length === 1 ? 'Lesson ' + did[0] : 'Lessons ' + did[0] + '–' + did[did.length - 1];
+              tot.parentNode.innerHTML = 'Total practice score (' + name + '): <span data-score="total">' +
+                score('total') + '</span> out of ' + itemsIn(did) + '.';
+            }
             accessify(div);
             screenEl.appendChild(div);
           } else if (part.type === 'image') {
@@ -320,6 +362,8 @@
       nextBtn.hidden = false;
       nextBtn.textContent = last && !state.feedbackFor ? 'Start again' : 'Next';
       document.getElementById('rt-onward').hidden = !(last && !state.feedbackFor);
+      backBtn.hidden = pos === 0;
+      document.getElementById('rt-jump').hidden = !(state.i === 0 && !state.feedbackFor);
       focusHeading();
     }
 
@@ -329,22 +373,74 @@
       return p ? p.id : null;
     }
 
+    var run = 1, pos = 0, trail = [{ i: 0, fb: null }];
+    function remember(how) {
+      try { history[how]({ rt: run, pos: pos }, ''); } catch (e) { /* history unavailable: Back still works in-page */ }
+    }
+    function show(v) { state.i = v.i; state.feedbackFor = v.fb; render(); }
+    function go(v) {
+      trail = trail.slice(0, pos + 1);
+      trail.push(v);
+      pos++;
+      remember('pushState');
+      show(v);
+    }
+    window.addEventListener('popstate', function (e) {
+      var s = e.state;
+      if (!s || s.rt !== run || !trail[s.pos]) return;       // not one of this run's screens
+      pos = s.pos;
+      show(trail[pos]);
+    });
+    backBtn.addEventListener('click', function () {
+      if (pos === 0) return;
+      var before = pos;
+      try { history.back(); } catch (e) { /* fall through */ }
+      setTimeout(function () {                               // no history (or it did not move): step back in-page
+        if (pos === before) { pos--; show(trail[pos]); }
+      }, 300);
+    });
+
     nextBtn.addEventListener('click', function () {
       var id = currentItem();
       if (id) {
-        var picked = screenEl.querySelector('input[name="rt-' + id + '"]:checked');
-        if (picked) state.chosen[id] = Number(picked.value);   // no choice = skipped; scored as not correct
-        else delete state.chosen[id];
-        if (D.items[id].feedback) { state.feedbackFor = id; render(); return; }
+        if (!state.done[id]) {                               // first time through: record; afterwards the answer is locked
+          var picked = screenEl.querySelector('input[name="rt-' + id + '"]:checked');
+          if (picked) state.chosen[id] = Number(picked.value);   // no choice = skipped; scored as not correct
+          else delete state.chosen[id];
+          state.done[id] = true;
+        }
+        if (D.items[id].feedback) { go({ i: state.i, fb: id }); return; }
       }
-      state.feedbackFor = null;
-      if (state.i === D.screens.length - 1) {
-        state = { i: 0, feedbackFor: null, chosen: {}, order: {} };
-      } else {
-        state.i++;
+      if (state.i === D.screens.length - 1 && !state.feedbackFor) {
+        run++;
+        state = { i: 0, feedbackFor: null, chosen: {}, order: {}, done: {} };
+        trail = [{ i: 0, fb: null }];
+        pos = 0;
+        remember('pushState');
+        render();
+        return;
       }
-      render();
+      go({ i: state.i + 1, fb: null });
     });
+
+    // Lesson menu on the welcome screen
+    (function () {
+      var list = document.getElementById('rt-jump-list');
+      var seen = {};
+      D.screens.forEach(function (sc, k) {
+        var m = /^Lesson (\d) – (.+)$/.exec(sc.block || '');
+        if (!m || seen[m[1]]) return;
+        seen[m[1]] = true;
+        var li = document.createElement('li');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-lesson', m[1]);
+        b.textContent = 'Lesson ' + m[1] + ': ' + m[2];
+        b.addEventListener('click', function () { document.getElementById('rt-jump').open = false; go({ i: k, fb: null }); });
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+    })();
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
@@ -355,8 +451,10 @@
       nextBtn.click();
     });
 
+    remember('replaceState');
     render();
-    window.RhythmTrainer = { state: function () { return state; }, score: score, stressTwin: stressTwin };
+    window.RhythmTrainer = { state: function () { return state; }, score: score, stressTwin: stressTwin,
+      pos: function () { return pos; } };
   })();
   </script>
 </body>
