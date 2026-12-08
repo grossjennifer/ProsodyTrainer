@@ -122,34 +122,17 @@
     });
   }
 
-  // Browsers will not play sound until the visitor clicks or presses a key on
-  // the page. "Play with sound" on the first panel is that click: it starts
-  // each Really clip silently and stops it at once, which also satisfies
-  // Safari's rule that a clip must first be started by a click. The same
-  // three clips are then reused when the audio panel plays them on its own.
+  // Sound plays only when the visitor selects a Really button. The tour
+  // itself never starts sound: it cues each button in turn instead.
   const clips = {};
   function clipFor(src) {
     if (!clips[src]) clips[src] = new Audio(src);
     return clips[src];
   }
 
-  const soundButton = document.getElementById("sound-button");
-  if (soundButton) {
-    if (reducedMotion) soundButton.hidden = true;
-    soundButton.addEventListener("click", function () {
-      document.querySelectorAll(".audio-button").forEach(function (button) {
-        const clip = clipFor(button.getAttribute("data-audio"));
-        clip.muted = true;
-        try {
-          const promise = clip.play();
-          const done = function () { clip.pause(); clip.currentTime = 0; clip.muted = false; };
-          if (promise && typeof promise.then === "function") promise.then(done, function () { clip.muted = false; });
-          else done();
-        } catch (error) { clip.muted = false; }
-      });
-      soundButton.textContent = "Sound is on";
-      soundButton.classList.add("is-on");
-    });
+  function cueClip(button) {
+    button.classList.add("is-sounding");
+    window.setTimeout(function () { button.classList.remove("is-sounding"); }, 1800);
   }
 
   function playClip(button) {
@@ -236,8 +219,8 @@
     // audio panel keeps working if panels are added or reordered.
     if (panel.querySelector(".audio-button") && !still) {
       panel.querySelectorAll(".audio-button").forEach(function (button) {
-        const at = Number(button.getAttribute("data-play-at") || 0);
-        later(function () { playClip(button); }, at);
+        const at = Number(button.getAttribute("data-cue-at") || 0);
+        later(function () { cueClip(button); }, at);
       });
     }
 
