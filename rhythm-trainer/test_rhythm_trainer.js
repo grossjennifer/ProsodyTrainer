@@ -35,7 +35,7 @@ delete global.window;
 const items = Object.values(D.items);
 const perLesson = {};
 items.forEach(i => { perLesson[i.lesson] = (perLesson[i.lesson] || 0) + 1; });
-ok(D.screens.length === 79, `79 screens (got ${D.screens.length})`);
+ok(D.screens.length === 80, `80 screens (got ${D.screens.length})`);
 ok(items.length === 60, `60 scored items (got ${items.length})`);
 ok(JSON.stringify(perLesson) === '{"1":10,"2":10,"3":10,"4":10,"5":20}', 'items per lesson 10/10/10/10/20');
 ok(items.every(i => i.options.length === 2 && i.options.filter(o => o.correct).length === 1),

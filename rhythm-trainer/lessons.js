@@ -154,7 +154,7 @@ window.RHYTHM_TRAINER_DATA = {
    "parts": [
     {
      "type": "html",
-     "html": "<h2>Quick Overview: The Rhythm of English</h2><p>Every language has its own music. English gets much of its rhythm from alternating patterns of stressed and unstressed syllables.</p><p>However, rhythm is flexible. We shift stress depending on what we want to communicate. Skilled readers recognize these patterns even when stress is not marked in print.</p><p><strong>1. New information tends to receive stress.</strong></p><p>What did Brian buy? Brian bought a <strong>BOOK</strong>.</p><p><strong>2. Contrasting information tends to receive stress.</strong></p><p><strong>ONE</strong> fish, <strong>TWO</strong> fish, <strong>RED</strong> fish, <strong>BLUE</strong> fish.</p><p><strong>3. Some two-syllable words receive stress on the first syllable when used as nouns.</strong></p><p>Fresh <strong>PRO</strong>duce at the store.</p><p><strong>4. These same words receive stress on the second syllable when used as verbs.</strong></p><p>Workers pro<strong>DUCE</strong> widgets.</p><p><strong>5. Content words (nouns, verbs, adjectives, and adverbs) tend to receive more stress than function words (pronouns, articles, and prepositions).</strong></p><p>The <strong>DOG CHASED</strong> the <strong>CAT</strong>.</p><p><strong>6. Function words can receive stress when they carry important information.</strong></p><p>Who can swim? <strong>HE</strong> can.</p><p>Ready to discover the rhythmic patterns of English?</p>"
+     "html": "<h2>Quick Overview: The Rhythm of English</h2><p>Every language has its own music. English gets much of its rhythm from alternating patterns of stressed and unstressed syllables.</p><p>Ready to discover the rhythmic patterns of English?</p>"
     }
    ]
   },
@@ -782,6 +782,15 @@ window.RHYTHM_TRAINER_DATA = {
      "type": "image",
      "src": "images/pup-not-so-hard.webp",
      "alt": "Prosody Pup says: That wasn’t so hard!"
+    }
+   ]
+  },
+  {
+   "block": "Conclusion and optional feedback",
+   "parts": [
+    {
+     "type": "html",
+     "html": "<h2>Review: The Rhythm of English</h2><p>Every language has its own music. English gets much of its rhythm from alternating patterns of stressed and unstressed syllables.</p><p>However, rhythm is flexible. We shift stress depending on what we want to communicate. Skilled readers recognize these patterns even when stress is not marked in print.</p><p><strong>1. New information tends to receive stress.</strong></p><p>What did Brian buy? Brian bought a <strong>BOOK</strong>.</p><p><strong>2. Contrasting information tends to receive stress.</strong></p><p><strong>ONE</strong> fish, <strong>TWO</strong> fish, <strong>RED</strong> fish, <strong>BLUE</strong> fish.</p><p><strong>3. Some two-syllable words receive stress on the first syllable when used as nouns.</strong></p><p>Fresh <strong>PRO</strong>duce at the store.</p><p><strong>4. These same words receive stress on the second syllable when used as verbs.</strong></p><p>Workers pro<strong>DUCE</strong> widgets.</p><p><strong>5. Content words (nouns, verbs, adjectives, and adverbs) tend to receive more stress than function words (pronouns, articles, and prepositions).</strong></p><p>The <strong>DOG CHASED</strong> the <strong>CAT</strong>.</p><p><strong>6. Function words can receive stress when they carry important information.</strong></p><p>Who can swim? <strong>HE</strong> can.</p><p>Keep these patterns in mind as you read.</p>"
     }
    ]
   },
