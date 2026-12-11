@@ -12,7 +12,8 @@ against the export as it goes:
     the two options of the item it follows, so the page can rebuild those
     feedback screens from the item instead of storing 140 copies.
 
-Deliberate departures from the survey are listed in EDITS and DROPPED below,
+Deliberate departures from the survey are listed in EDITS, DROPPED and
+restructure() below,
 and each one is asserted by test_rhythm_trainer.js.
 """
 import html as htmlmod
@@ -73,6 +74,37 @@ EDITS = [
 # The end-of-trainer feedback questions collect answers that nothing would
 # store, so they and the page that held them are left out.
 DROPPED = {'QID397', 'QID398', 'QID399', 'QID400', 'QID401', 'QID513'}
+
+
+# The survey opens Lesson 2 with a long "Quick Overview" of six stress
+# principles. Prof. Gross moved it (Dec 11 2026): the six principles become a
+# review just before the Summary, and Lesson 2 keeps only a short opening.
+OVERVIEW_HEAD = '<h2>Quick Overview: The Rhythm of English</h2>'
+READY_LINE = '<p>Ready to discover the rhythmic patterns of English?</p>'
+REVIEW_HEAD = '<h2>Review: The Rhythm of English</h2>'
+REVIEW_CLOSE = '<p>Keep these patterns in mind as you read.</p>'
+
+
+def restructure(screens):
+    """Move the six-principle overview to the end as a review, and put a short
+    overview (its first paragraph plus its closing line) in its old place."""
+    k = next(i for i, sc in enumerate(screens)
+             if sc['parts'][0].get('html', '').startswith(OVERVIEW_HEAD))
+    full = screens.pop(k)
+    assert full['block'].startswith('Lesson 2 '), full['block']
+    assert len(full['parts']) == 1, 'overview screen should be one html part'
+    body = full['parts'][0]['html']
+    assert body.endswith(READY_LINE), 'overview closing line changed in the survey'
+    first_p = body[len(OVERVIEW_HEAD):body.index('</p>') + len('</p>')]
+    short = {'block': full['block'], 'parts': [
+        {'type': 'html', 'html': OVERVIEW_HEAD + first_p + READY_LINE}]}
+    screens.insert(k, short)
+    full['block'] = 'Conclusion and optional feedback'
+    full['parts'][0]['html'] = (REVIEW_HEAD + body[len(OVERVIEW_HEAD):-len(READY_LINE)]
+                                + REVIEW_CLOSE)
+    end = next(i for i, sc in enumerate(screens) if sc['block'].startswith('Conclusion'))
+    screens.insert(end, full)
+    return screens
 
 
 def clean(fragment):
@@ -212,6 +244,8 @@ def main(qsf_path):
                         parts.append({'type': 'audio', 'src': 'audio/' + fname, 'label': label})
             if parts:
                 screens.append({'block': b['Description'], 'parts': parts})
+
+    screens = restructure(screens)
 
     data = {
         'source': Path(qsf_path).name,

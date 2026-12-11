@@ -36,6 +36,24 @@ const items = Object.values(D.items);
 const perLesson = {};
 items.forEach(i => { perLesson[i.lesson] = (perLesson[i.lesson] || 0) + 1; });
 ok(D.screens.length === 80, `80 screens (got ${D.screens.length})`);
+{ // Dec 11 2026: the six-principle overview moved to the end as a review
+  const at = re => D.screens.findIndex(sc => sc.parts.some(p => p.type === 'html' && re.test(p.html)));
+  const shortK = at(/^<h2>Quick Overview: The Rhythm of English<\/h2>/);
+  const reviewK = at(/^<h2>Review: The Rhythm of English<\/h2>/);
+  const l2 = D.screens.findIndex(sc => sc.block.startsWith('Lesson 2 '));
+  ok(shortK === l2, 'Lesson 2 opens with the short Quick Overview');
+  const short = D.screens[shortK].parts[0].html;
+  ok(/alternating patterns of stressed and unstressed syllables\.<\/p><p>Ready to discover the rhythmic patterns of English\?<\/p>$/.test(short)
+    && !/New information/.test(short), 'short overview: first paragraph and the "Ready to discover" line only');
+  ok(D.screens.filter(sc => sc.parts.some(p => /Quick Overview/.test(p.html || ''))).length === 1, 'only one Quick Overview screen');
+  const review = D.screens[reviewK];
+  ok(reviewK > -1 && review.block.startsWith('Conclusion') && /Summary of the Prosody Trainer/.test(D.screens[reviewK + 1].parts.map(p => p.html || '').join('')),
+    'the review comes right before the Summary');
+  ok(/^Lesson 5 /.test(D.screens[reviewK - 1].block), 'the review comes right after Lesson 5');
+  ok(/Who can swim\? <strong>HE<\/strong> can\.<\/p><p>Keep these patterns in mind as you read\.<\/p>$/.test(review.parts[0].html)
+    && (review.parts[0].html.match(/<p><strong>\d\./g) || []).length === 6 && !/Ready to discover/.test(review.parts[0].html),
+    'review keeps all six principles and ends "Keep these patterns in mind as you read."');
+}
 ok(items.length === 60, `60 scored items (got ${items.length})`);
 ok(JSON.stringify(perLesson) === '{"1":10,"2":10,"3":10,"4":10,"5":20}', 'items per lesson 10/10/10/10/20');
 ok(items.every(i => i.options.length === 2 && i.options.filter(o => o.correct).length === 1),
