@@ -33,7 +33,7 @@
   // Human-readable release identifier. The numeric `version` field on an
   // analysis remains the stable JSON schema version; this build identifies
   // the exact engine release that produced an analysis or export.
-  const ENGINE_BUILD = '3.6.11';
+  const ENGINE_BUILD = '3.6.12';
 
   /* ==========================================================================
    * SECTION 0 — Linguistic constants
@@ -1730,8 +1730,11 @@
        * them / CANnon to left of them`, where the repeated word keeps its
        * accent because its lexical stress is the anchor. */
       const givenFactor = wd.given ? W.GIVEN : 1;
+      // 3.6.12: an object noun right after its verb resists demotion more
+      // than the verb does (markVerbObjects).
+      const objectFactor = wd.verbObject === true ? VERB_OBJECT_DEMOTE : 1;
       return { value: 'S',
-               weight: ((tag && MONO_DEMOTE[tag]) || DEFAULT_DEMOTE) * givenFactor,
+               weight: ((tag && MONO_DEMOTE[tag]) || DEFAULT_DEMOTE) * givenFactor * objectFactor,
                confidence: CONF.CONTENT_MONO,
                source: wd.given ? 'rule:given-content-monosyllable'
                                 : 'rule:content-monosyllable' };
@@ -3023,6 +3026,34 @@
     });
   }
 
+  /* Verb plus object (3.6.12). In a verb phrase the object, not the verb,
+   * carries the phrase's stress: `can feed DUCKS`, `to chase BIRDS`. A
+   * monosyllabic object noun directly after its monosyllabic verb resists
+   * demotion more than other content monosyllables, so a clash between the
+   * two resolves onto the noun. A polysyllabic verb is left alone: its
+   * lexical stress already anchors the rhythm (`will perMIT john`). Evidence: in the Study 2 rhythm items
+   * (December 2026), readers with higher intonation, rhyme and reading
+   * scores chose the object over the verb on `can feed ducks` and `to chase
+   * birds`. The word-class tagger is unreliable, so the rule fires only
+   * where the verb has the tagger's surest cue, a preceding modal or
+   * infinitival `to`; an ordinary subject-verb-object clause (`the baker ate
+   * HAM`) is left to the existing weights, which already read it this way.
+   * Not enumerable, so exports and the JSON document are unchanged. */
+  const VERB_OBJECT_DEMOTE = 1.25;
+  function markVerbObjects(words) {
+    words.forEach((wd, i) => {
+      const verb = words[i - 1], cue = words[i - 2];
+      const on = !!(verb && cue && wd.syllables.length === 1 &&
+        !behavesAsFunctionWord(wd) &&
+        (wd.posTag === 'NOUN' || wd.posTag === 'NOUNS') &&
+        verb.posTag === 'VERB' && verb.syllables.length === 1 &&
+        !behavesAsFunctionWord(verb) &&
+        (cue.posTag === 'MODAL' || cue.posTag === 'INF'));
+      Object.defineProperty(wd, 'verbObject',
+        { value: on, writable: true, configurable: true, enumerable: false });
+    });
+  }
+
   function markGivenness(words) {
     const seen = new Set();
     for (const wd of words) {
@@ -3893,6 +3924,7 @@
     });
 
     markGivenness(words);
+    markVerbObjects(words);
     if (words.length)
       markStranded(words, new Set([...ipBreaksAfter, words.length - 1]));
     const ips = words.length ? chunk(words, ipBreaksAfter, boundaryStrengthAfter) : [];
@@ -4052,6 +4084,7 @@
       [{ tier: 'all', old: 'edited', new: 'reset-to-default', t: Date.now() }]);
     doc.words[wordIdx] = orig;
     markGivenness(doc.words);
+    markVerbObjects(doc.words);
     markStranded(doc.words, new Set((doc.phrases || []).map(ip => ip.span[1])));
     reflow(doc);
     return doc;
@@ -4132,6 +4165,7 @@
     });
     if (n) {
       markGivenness(doc.words);
+      markVerbObjects(doc.words);
       markStranded(doc.words, new Set((doc.phrases || []).map(ip => ip.span[1])));
       reflow(doc);
     }
