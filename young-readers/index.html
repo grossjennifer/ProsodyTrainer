@@ -300,7 +300,7 @@
     }
 
     /* ---- State ---- */
-    var state = { s: -1, i: 0, tries: {}, solved: {}, draw: {}, done: {}, play: 0 };
+    var state = { s: -1, i: 0, tries: {}, solved: {}, picked: {}, draw: {}, done: {}, play: 0 };
 
     /* ---- Drawing items from the pools ----
        Each time a game starts, every pick or sort slot gets a fresh item from
@@ -320,8 +320,9 @@
     function itemFor(slot, entry) {
       var key = slot.from + ':' + plainOf(entry.n);
       if (slot.kind === 'sort') return { key: key, emoji: entry.emoji, n: entry.n, varies: !!entry.varies };
+      // A word said both ways in different places: either answer counts as right.
       return { key: key, emoji: entry.emoji, word: plainOf(entry.n), varies: !!entry.varies,
-        options: [{ n: entry.n, correct: true }, { n: entry.foil || flip(entry.n) }] };
+        options: [{ n: entry.n, correct: true }, { n: entry.foil || flip(entry.n), correct: !!entry.varies }] };
     }
     /* A word said both ways in different places: after the child first answers,
        a note for grown-ups shows the other way of saying it. Not before, so the
@@ -334,7 +335,7 @@
       p.appendChild(marked(flip(n)));
       p.appendChild(document.createTextNode(', and some say '));
       p.appendChild(marked(n));
-      p.appendChild(document.createTextNode('. Both are fine. This game uses the second.'));
+      p.appendChild(document.createTextNode('. Both are fine, and either answer counts as right.'));
       return p;
     }
     function showVaries(it, n) {
@@ -354,6 +355,7 @@
         state.draw[sc.id] = itemFor(sc, decks[sc.from].pop());
         delete state.tries[sc.id];
         delete state.solved[sc.id];
+        delete state.picked[sc.id];
       });
       if (sess.shuffle) {                       // also shuffle which of these slots gets which item
         var items = shuffle(sess.shuffle.map(function (id) { return state.draw[id]; }));
@@ -504,14 +506,15 @@
         choose.setAttribute('data-correct', opt.correct ? 'true' : 'false');
         choose.setAttribute('aria-label', 'Choose ' + (pos ? 'second' : 'first') + ': ' + twin(opt.n));
         choose.appendChild(m);
-        if (state.solved[sc.id] && opt.correct) choose.classList.add('is-right');
+        if (state.solved[sc.id] && opt.correct && (!it.varies || state.picked[sc.id] === k)) choose.classList.add('is-right');
         choose.addEventListener('click', function () {
           if (state.solved[sc.id] || choose.classList.contains('is-wrong')) return;
           attempt(sc, !!opt.correct);
+          if (opt.correct) state.picked[sc.id] = k;
           showVaries(it, it.options[0].n);
           if (opt.correct) {
             choose.classList.add('is-right');
-            setMsg('Yes! That one sounds right.', 'right');
+            setMsg(it.varies ? 'Yes! People say this word both ways.' : 'Yes! That one sounds right.', 'right');
             playBeat(opt.n, m);
             nextBtn.textContent = 'Next';
           } else {
@@ -536,9 +539,9 @@
       screenEl.appendChild(h);
       screenEl.appendChild(askButton('ask-sort'));
       var wordP = document.createElement('p');
-      var solvedView = function () {
+      var solvedView = function (n) {
         wordP.innerHTML = '';
-        var m = marked(it.n);
+        var m = marked(n || state.picked[sc.id] || it.n);
         wordP.appendChild(m);
         return m;
       };
@@ -560,19 +563,23 @@
         var choose = document.createElement('button');
         choose.type = 'button';
         choose.className = 'yr-choose';
-        choose.setAttribute('data-correct', bin.first === first ? 'true' : 'false');
+        // A word said both ways: either bin counts as right.
+        var right = it.varies || bin.first === first;
+        var shown = bin.first === first ? it.n : flip(it.n);   // the word as said with this bin's pattern
+        choose.setAttribute('data-correct', right ? 'true' : 'false');
         choose.innerHTML = '<span class="yr-bin-name" aria-hidden="true">' + bin.name + '</span><span class="yr-bin-gloss">' + bin.gloss + '</span>';
         choose.setAttribute('aria-label', bin.first ? 'DUM da, big beat first' : 'da DUM, big beat last');
-        if (state.solved[sc.id] && bin.first === first) choose.classList.add('is-right');
+        if (state.solved[sc.id] && right && (state.picked[sc.id] || it.n) === shown) choose.classList.add('is-right');
         choose.addEventListener('click', function () {
           if (state.solved[sc.id] || choose.classList.contains('is-wrong')) return;
-          var ok = bin.first === first;
-          attempt(sc, ok);
+          attempt(sc, right);
+          if (right) state.picked[sc.id] = shown;
           showVaries(it, it.n);
-          if (ok) {
+          if (right) {
             choose.classList.add('is-right');
-            setMsg('Yes! ' + plainOf(it.n) + ' has the big beat ' + (first ? 'first.' : 'last.'), 'right');
-            playBeat(it.n, solvedView());
+            setMsg(it.varies ? 'Yes! People say ' + plainOf(it.n) + ' both ways.'
+              : 'Yes! ' + plainOf(it.n) + ' has the big beat ' + (first ? 'first.' : 'last.'), 'right');
+            playBeat(shown, solvedView(shown));
             nextBtn.textContent = 'Next';
           } else {
             choose.classList.add('is-wrong');

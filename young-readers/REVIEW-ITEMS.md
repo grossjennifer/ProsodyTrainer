@@ -48,7 +48,7 @@ Demos (always shown, not drawn): monkey (**mon**·key), Jack fell down (**Jack**
 | [ ] | 🦒 | gi·**raffe** | **gi**·raffe | 1 / 1 |  |
 | [ ] | 🎸 | gui·**tar** | **gui**·tar | 1 / 1 |  |
 | [ ] | 🛶 | ca·**noe** | **ca**·noe | 1 / 1 |  |
-| [ ] | 🦝 | rac·**coon** | **rac**·coon | 1 / 1 | ⚑ said both ways in different places; the page shows a note after the child answers |
+| [ ] | 🦝 | rac·**coon** | **rac**·coon | 1 / 1 | ⚑ said both ways in different places; either answer counts, and a note appears after the child answers |
 | [ ] | 📺 | car·**toon** | **car**·toon | 1 / 1 |  |
 | [ ] | 🏨 | ho·**tel** | **ho**·tel | 1 / 1 |  |
 | [ ] | 🧴 | sham·**poo** | **sham**·poo | 1 / 1 |  |
@@ -58,9 +58,9 @@ Demos (always shown, not drawn): monkey (**mon**·key), Jack fell down (**Jack**
 | [ ] | 🏆 | a·**ward** | **a**·ward | 1 / 1 |  |
 | [ ] | 😴 | a·**sleep** | **a**·sleep | 1 / 1 |  |
 | [ ] | 😨 | a·**fraid** | **a**·fraid | 1 / 1 |  |
-| [ ] | 🎁 | sur·**prise** | **sur**·prise | 1 / 1 | ⚑ said both ways in different places; the page shows a note after the child answers |
-| [ ] | 👋 | good·**bye** | **good**·bye | 1 / 1 | ⚑ said both ways in different places; the page shows a note after the child answers |
-| [ ] | 🩰 | bal·**let** | **bal**·let | 1 / 1 | ⚑ said both ways in different places; the page shows a note after the child answers |
+| [ ] | 🎁 | sur·**prise** | **sur**·prise | 1 / 1 | ⚑ said both ways in different places; either answer counts, and a note appears after the child answers |
+| [ ] | 👋 | good·**bye** | **good**·bye | 1 / 1 | ⚑ said both ways in different places; either answer counts, and a note appears after the child answers |
+| [ ] | 🩰 | bal·**let** | **bal**·let | 1 / 1 | ⚑ said both ways in different places; either answer counts, and a note appears after the child answers |
 | [ ] | 🥖 | ba·**guette** | **ba**·guette | 1 / 1 | ⚑ may be unfamiliar at ages 6 to 8 |
 | [ ] | 😕 | con·**fused** | **con**·fused | 1 / 1 |  |
 

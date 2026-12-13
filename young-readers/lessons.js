@@ -32,8 +32,9 @@
  *   fewer than the correct reading (Dec 13: Prof. Gross is deciding how to fix them).
  *   `flag` notes a draft item worth a second look.
  *   `varies: true` marks a word said both ways in different regions and
- *   communities (Dec 13: Prof. Gross asked for a note on the page). After the
- *   child first answers, a note for grown-ups shows the other way of saying it.
+ *   communities (Dec 13: Prof. Gross asked for a note on the page, and for
+ *   either answer to count as right). After the child first answers, a note for
+ *   grown-ups shows both ways of saying it.
  *   A game's `shuffle` list names slots whose order is also shuffled each play,
  *   so the sort words in game 3 never fall into a predictable first/last pattern.
  *

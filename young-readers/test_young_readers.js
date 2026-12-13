@@ -100,6 +100,8 @@ ok(P['first-lines'].every(e => beats(e.n)[0]) && P['last-lines'].every(e => !bea
   'big-beat-first lines start on a beat; big-beat-last lines start without one');
 ok(pairs.every(x => plain(x.c) === plain(x.f)), 'correct reading and foil differ only in where the beat falls');
 ok(pairs.every(x => x.c !== x.f), 'no foil is the same as its correct reading');
+// The page counts both options right for words marked varies; check the page builds them so.
+
 ok(pairs.every(x => beats(x.c).length === beats(x.f).length), 'correct reading and foil have the same syllables');
 ok(pairs.every(x => !clash(x.c)), 'no correct reading has two beats in a row');
 { // Dec 13 2026: Prof. Gross agreed the two options should have the same number of
@@ -328,8 +330,10 @@ const drawn = sess => sess.screens.filter(x => x.from).map(x => YR.item(x.id).ke
   ok($$('.yr-card')[0].textContent.indexOf('✓') > -1, 'a finished game is ticked on the home screen');
 }
 
-// Game 3 sort questions.
+// Game 3 sort questions. A word said both ways has no wrong bin, so make sure the
+// first question is a word said one way (the both-ways case is tested below).
 $('.yr-card[data-session="s3"]').click();
+if (YR.item('s3-q1').varies) YR.state().draw['s3-q1'] = { key: 'first-words:panda', emoji: '🐼', n: '{pan}·da' };
 next();
 {
   const it = YR.item('s3-q1');
@@ -359,23 +363,28 @@ next();
   ok(patterns.size > 1, 'the first/last order of the sort questions changes from play to play');
 }
 
-// Words said both ways: the grown-up note appears only after the child first answers.
+// Words said both ways: either answer counts, and the grown-up note appears only
+// after the child first answers.
 {
   $('#yr-home').click();
   $('.yr-card[data-session="s2"]').click();
   YR.state().draw['s2-q1'] = { key: 'last-words:raccoon', emoji: '🦝', word: 'raccoon', varies: true,
-    options: [{ n: 'rac·{coon}', correct: true }, { n: '{rac}·coon' }] };
+    options: [{ n: 'rac·{coon}', correct: true }, { n: '{rac}·coon', correct: true }] };
   for (let k = 0; k < 4; k++) next();
   ok($('.yr-emoji').textContent === '🦝' && !$('[data-varies]'), 'no pronunciation note before the child answers');
-  $('.yr-choose[data-correct="false"]').click();
+  ok($$('.yr-choose[data-correct="true"]').length === 2, 'both ways of saying raccoon count as right');
+  const racFirst = $$('.yr-choose').find(c => /big beat on rac in raccoon/.test(c.getAttribute('aria-label')));
+  racFirst.click();
+  ok(YR.state().solved['s2-q1'] && YR.state().tries['s2-q1'] === 1, 'choosing rac-coon is right on the first try');
+  ok(racFirst.classList.contains('is-right') && $$('.yr-choose.is-right').length === 1, 'only the chosen answer is shown as right');
+  ok(/both ways/.test($('#yr-msg').textContent), 'feedback says people say the word both ways');
   const note = $('[data-varies]');
-  ok(note && /different places/.test(note.textContent) && /Both are fine/.test(note.textContent), 'after an answer, a note says the word is said both ways');
+  ok(note && /different places/.test(note.textContent) && /either answer counts as right/.test(note.textContent),
+    'after an answer, a note says the word is said both ways and either answer counts');
   ok(note && $$('[data-varies] .yr-beat').map(x => x.textContent).join() === 'rac,coon', 'the note shows both ways with the size-and-weight cue');
   ok(note && !/RAC|COON/.test(note.textContent), 'the note uses no capitals');
-  $('.yr-choose[data-correct="true"]').click();
-  ok($$('[data-varies]').length === 1, 'the note appears once');
   next(); $('#yr-back').click();
-  ok($$('[data-varies]').length === 1, 'the note is still there on returning to the answered question');
+  ok($$('[data-varies]').length === 1 && $$('.yr-choose.is-right').length === 1, 'returning keeps the note and the chosen answer');
   next();
   ok(!$('[data-varies]'), 'no note on a word said only one way');
 
@@ -384,7 +393,10 @@ next();
   YR.state().draw['s3-q1'] = { key: 'last-words:surprise', emoji: '🎁', n: 'sur·{prise}', varies: true };
   next();
   ok(!$('[data-varies]'), 'sort: no note before answering, so it cannot give the answer away');
-  $('.yr-choose[data-correct="true"]').click();
+  ok($$('.yr-choose[data-correct="true"]').length === 2, 'sort: both bins count as right for surprise');
+  $('.yr-bin .yr-choose').click();      // the dum-da bin
+  ok(YR.state().solved['s3-q1'] && YR.state().tries['s3-q1'] === 1, 'sort: big beat first is right for surprise');
+  ok($$('#yr-screen > p:not([data-varies]) .yr-beat').map(x => x.textContent).join() === 'sur', 'sort: the word is shown the way the child chose');
   ok($('[data-varies]') && $$('[data-varies] .yr-beat').map(x => x.textContent).join() === 'sur,prise', 'sort: the note appears after answering');
 }
 ok(/A few words, such as raccoon and goodbye, are said in different ways/.test(html), 'the grown-up section explains the pronunciation notes');
