@@ -296,7 +296,49 @@
     }
 
     /* ---- State ---- */
-    var state = { s: -1, i: 0, tries: {}, solved: {} };
+    var state = { s: -1, i: 0, tries: {}, solved: {}, draw: {}, done: {}, play: 0 };
+
+    /* ---- Drawing items from the pools ----
+       Each time a game starts, every pick or sort slot gets a fresh item from
+       its pool, with no item twice in one play, so a replay meets new words. */
+    function shuffle(a) {
+      for (var k = a.length - 1; k > 0; k--) {
+        var j = Math.floor(Math.random() * (k + 1)), t = a[k]; a[k] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    /* The foil for a two-syllable word: the beat moved to the other syllable. */
+    function flip(n) {
+      return parse(n).map(function (w) {
+        return w.syls.map(function (x) { return x.beat ? x.text : '{' + x.text + '}'; }).join('·') + (w.comma ? ',' : '');
+      }).join(' ');
+    }
+    function itemFor(slot, entry) {
+      var key = slot.from + ':' + plainOf(entry.n);
+      if (slot.kind === 'sort') return { key: key, emoji: entry.emoji, n: entry.n };
+      return { key: key, emoji: entry.emoji, word: plainOf(entry.n),
+        options: [{ n: entry.n, correct: true }, { n: entry.foil || flip(entry.n) }] };
+    }
+    function startSession(k) {
+      var sess = D.sessions[k];
+      var decks = {};
+      state.play++;
+      state.s = k;
+      state.i = 0;
+      sess.screens.forEach(function (sc) {
+        if (!sc.from) return;
+        if (!decks[sc.from]) decks[sc.from] = shuffle(D.pools[sc.from].slice());
+        state.draw[sc.id] = itemFor(sc, decks[sc.from].pop());
+        delete state.tries[sc.id];
+        delete state.solved[sc.id];
+      });
+      if (sess.shuffle) {                       // also shuffle which of these slots gets which item
+        var items = shuffle(sess.shuffle.map(function (id) { return state.draw[id]; }));
+        sess.shuffle.forEach(function (id, j) { state.draw[id] = items[j]; });
+      }
+      render();
+    }
+    function item(sc) { return state.draw[sc.id]; }
 
     function session() { return D.sessions[state.s]; }
     function screen() { return session().screens[state.i]; }
@@ -357,7 +399,7 @@
         b.type = 'button';
         b.className = 'yr-card';
         b.setAttribute('data-session', sess.id);
-        var done = scored(sess).every(function (x) { return state.solved[x.id]; });
+        var done = !!state.done[sess.id];
         // The title shows the stress cue itself (larger and bolder, never capitals).
         var strong = document.createElement('strong');
         strong.appendChild(document.createTextNode((k + 1) + '. '));
@@ -369,7 +411,7 @@
         b.appendChild(sub);
         b.setAttribute('aria-label', 'Game ' + (k + 1) + ': ' + plainOf(sess.title) + ', ' +
           sess.pattern.replace(/-/g, ' ') + (done ? ', done' : ''));
-        b.addEventListener('click', function () { state.s = k; state.i = 0; render(); });
+        b.addEventListener('click', function () { startSession(k); });
         cards.appendChild(b);
       });
       screenEl.appendChild(cards);
@@ -410,24 +452,26 @@
 
     var orders = {};
     function order(sc) {
-      if (!orders[sc.id]) orders[sc.id] = Math.random() < 0.5 ? [0, 1] : [1, 0];
-      return orders[sc.id];
+      var key = sc.id + '#' + state.play;
+      if (!orders[key]) orders[key] = Math.random() < 0.5 ? [0, 1] : [1, 0];
+      return orders[key];
     }
 
     function renderPick(sc) {
-      screenEl.appendChild(pupOrEmoji({ emoji: sc.emoji }));
+      var it = item(sc);
+      screenEl.appendChild(pupOrEmoji({ emoji: it.emoji }));
       var h = document.createElement('h2');
       h.textContent = 'Which one sounds right?';
       screenEl.appendChild(h);
       screenEl.appendChild(askButton('ask-pick'));
       var sr = document.createElement('p');
       sr.className = 'visually-hidden';
-      sr.textContent = 'The words: ' + plainOf(sc.options[0].n) + '.';
+      sr.textContent = 'The words: ' + it.word + '.';
       screenEl.appendChild(sr);
       var box = document.createElement('div');
       box.className = 'yr-options';
       order(sc).forEach(function (k, pos) {
-        var opt = sc.options[k];
+        var opt = it.options[k];
         var row = document.createElement('div');
         row.className = 'yr-option';
         var m = marked(opt.n);
@@ -460,7 +504,8 @@
     }
 
     function renderSort(sc) {
-      screenEl.appendChild(pupOrEmoji({ emoji: sc.emoji }));
+      var it = item(sc);
+      screenEl.appendChild(pupOrEmoji({ emoji: it.emoji }));
       var h = document.createElement('h2');
       h.textContent = 'Say it out loud. Where is the big beat?';
       screenEl.appendChild(h);
@@ -468,7 +513,7 @@
       var wordP = document.createElement('p');
       var solvedView = function () {
         wordP.innerHTML = '';
-        var m = marked(sc.n);
+        var m = marked(it.n);
         wordP.appendChild(m);
         return m;
       };
@@ -476,11 +521,11 @@
       else {
         var plain = document.createElement('span');
         plain.className = 'yr-plain';
-        plain.textContent = plainOf(sc.n);
+        plain.textContent = plainOf(it.n);
         wordP.appendChild(plain);
       }
       screenEl.appendChild(wordP);
-      var first = beatFirst(sc.n);
+      var first = beatFirst(it.n);
       var bins = document.createElement('div');
       bins.className = 'yr-bins';
       [{ first: true, name: '<b class="yr-dum">dum</b>-da', gloss: 'big beat first', clip: '../audio/dum-da.mp3' },
@@ -500,8 +545,8 @@
           attempt(sc, ok);
           if (ok) {
             choose.classList.add('is-right');
-            setMsg('Yes! ' + plainOf(sc.n) + ' has the big beat ' + (first ? 'first.' : 'last.'), 'right');
-            playBeat(sc.n, solvedView());
+            setMsg('Yes! ' + plainOf(it.n) + ' has the big beat ' + (first ? 'first.' : 'last.'), 'right');
+            playBeat(it.n, solvedView());
             nextBtn.textContent = 'Next';
           } else {
             choose.classList.add('is-wrong');
@@ -526,6 +571,7 @@
       p.innerHTML = rich(sc.text);
       screenEl.appendChild(p);
       var n = firstTry(sess), of = scored(sess).length;
+      if (scored(sess).every(function (x) { return state.solved[x.id]; })) state.done[sess.id] = true;
       var paws = document.createElement('p');
       paws.className = 'yr-paws';
       paws.setAttribute('aria-hidden', 'true');
@@ -573,7 +619,7 @@
     nextBtn.addEventListener('click', function () {
       var sess = session();
       if (state.i < sess.screens.length - 1) { state.i++; }
-      else if (state.s < D.sessions.length - 1) { state.s++; state.i = 0; }
+      else if (state.s < D.sessions.length - 1) { startSession(state.s + 1); return; }
       else { state.s = -1; }
       render();
     });
@@ -582,7 +628,7 @@
 
     render();
     window.YoungReaders = { state: function () { return state; }, parse: parse, toDoc: toDoc, twin: twin, plainOf: plainOf,
-      firstTry: firstTry };
+      firstTry: firstTry, flip: flip, item: function (id) { return state.draw[id]; } };
   })();
   </script>
   <script data-goatcounter="https://prosodytrainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

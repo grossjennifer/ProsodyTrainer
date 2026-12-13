@@ -54,52 +54,75 @@ function clash(n) {           // two beats in a row inside one phrase
 }
 
 const screens = D.sessions.flatMap(s => s.screens);
-const picks = screens.filter(s => s.kind === 'pick');
-const sorts = screens.filter(s => s.kind === 'sort');
-const notations = [...picks.flatMap(p => p.options.map(o => o.n)), ...sorts.map(s => s.n),
-  ...screens.filter(s => s.demo).map(s => s.demo)];
+const slots = screens.filter(s => s.kind === 'pick' || s.kind === 'sort');
+const P = D.pools;
+const flipN = n => parse(n).map(w => w.syls.map(x => x.beat ? x.text : '{' + x.text + '}').join('·') + (w.comma ? ',' : '')).join(' ');
+const wordPools = ['first-words', 'last-words'], linePools = ['first-lines', 'last-lines'];
+// Every pick option a child could meet: correct readings and foils from every pool.
+const pairs = [...wordPools.flatMap(k => P[k].map(e => ({ pool: k, e, c: e.n, f: flipN(e.n) }))),
+               ...linePools.flatMap(k => P[k].map(e => ({ pool: k, e, c: e.n, f: e.foil })))];
+const notations = [...pairs.flatMap(x => [x.c, x.f]), ...screens.filter(s => s.demo).map(s => s.demo)];
+const nBeats = n => beats(n).filter(Boolean).length;
 
 ok(D.sessions.length === 3, 'three games');
 ok(D.sessions.every(s => beats(s.title).some(Boolean) && !clash(s.title)), 'every game title carries the beat cue, with no two beats in a row');
 ok(D.sessions.every(s => s.screens[s.screens.length - 1].kind === 'end'), 'every game ends on a wrap-up screen');
 ok(new Set(screens.map(s => s.id)).size === screens.length, 'screen ids are unique (they name the narration files)');
+ok(slots.every(s => P[s.from]), 'every question slot names a pool that exists');
+ok(slots.every(s => s.kind === 'pick' || wordPools.includes(s.from)), 'sort questions draw only single words');
+{ // enough items in each pool for one play of each game, with no repeats
+  const short = [];
+  D.sessions.forEach(sess => {
+    const need = {};
+    sess.screens.filter(s => s.from).forEach(s => { need[s.from] = (need[s.from] || 0) + 1; });
+    Object.keys(need).forEach(k => { if (P[k].length < need[k]) short.push(`${sess.id}/${k}`); });
+  });
+  ok(!short.length, 'each pool can fill a game without repeating an item' + (short.length ? ' (' + short.join(', ') + ')' : ''));
+  ok(Object.keys(P).every(k => P[k].length >= 2 * Math.max(...D.sessions.map(sess => sess.screens.filter(s => s.from === k).length))),
+    'each pool holds at least twice what one game draws, so a replay meets new items');
+}
+ok(Object.keys(P).every(k => new Set(P[k].map(e => plain(e.n).toLowerCase())).size === P[k].length), 'no item appears twice in a pool');
+ok(!P['first-words'].some(e => P['last-words'].some(f => plain(f.n) === plain(e.n))), 'no word is in both word pools');
+{
+  const demos = screens.filter(s => s.demo).map(s => plain(s.demo).toLowerCase());
+  ok(!wordPools.some(k => P[k].some(e => demos.includes(plain(e.n).toLowerCase()))),
+    'demo words (monkey, balloon) are not also questions');
+}
 ok(notations.every(n => /^[A-Za-z{}·, ]+$/.test(n) && !/\{\}|\{[^}]*·|·[^{]*\}|\{[^}]*\{/.test(n)),
   'notation uses only letters, braces, syllable dots, commas and spaces, with braces around single syllables');
 ok(notations.every(n => beats(n).some(Boolean)), 'every marked word or line has at least one beat');
-ok(picks.every(p => p.options.length === 2 && p.options.filter(o => o.correct).length === 1),
-  'every pick question has two options and exactly one correct');
-ok(picks.every(p => plain(p.options[0].n) === plain(p.options[1].n)),
-  'within a pick question the two options differ only in where the beat falls');
-ok(picks.every(p => plain(p.options[0].n).toLowerCase() === p.word.toLowerCase()),
-  'each pick question names the words it shows (for the screen-reader prompt)');
-ok(picks.every(p => p.options[0].n !== p.options[1].n), 'no pick question offers the same marking twice');
-ok(picks.every(p => p.options.every(o => beats(o.n).length === beats(p.options[0].n).length)),
-  'both options have the same syllables');
-ok(picks.every(p => !clash(p.options.find(o => o.correct).n)), 'no correct reading has two beats in a row');
+ok(wordPools.every(k => P[k].every(e => parse(e.n).length === 1 && beats(e.n).length === 2 && nBeats(e.n) === 1)),
+  'every word in a word pool has two syllables and one beat');
+ok(P['first-words'].every(e => beats(e.n)[0]), 'big-beat-first words all have the beat on the first syllable');
+ok(P['last-words'].every(e => !beats(e.n)[0]), 'big-beat-last words all have the beat on the last syllable');
+ok(linePools.every(k => P[k].every(e => e.foil)), 'every line has a hand-written foil');
+ok(P['first-lines'].every(e => beats(e.n)[0]) && P['last-lines'].every(e => !beats(e.n)[0]),
+  'big-beat-first lines start on a beat; big-beat-last lines start without one');
+ok(pairs.every(x => plain(x.c) === plain(x.f)), 'correct reading and foil differ only in where the beat falls');
+ok(pairs.every(x => x.c !== x.f), 'no foil is the same as its correct reading');
+ok(pairs.every(x => beats(x.c).length === beats(x.f).length), 'correct reading and foil have the same syllables');
+ok(pairs.every(x => !clash(x.c)), 'no correct reading has two beats in a row');
 { // Dec 13 2026: Prof. Gross agreed the two options should have the same number of
-  // beats, so "more bold parts" is never a cue. Three 7-syllable lines do not yet;
-  // she is deciding how to fix them, so they are reported, not failed. When she
-  // decides, turn this into an ok() check.
-  const nBeats = n => beats(n).filter(Boolean).length;
-  const unequal = picks.filter(p => nBeats(p.options[0].n) !== nBeats(p.options[1].n));
-  if (unequal.length) console.log(`  NOTE  options differ in number of beats (decision pending): ${unequal.map(p => p.id).join(', ')}`);
-  ok(['s1-q7', 's3-q12'].every(id => { const p = picks.find(x => x.id === id);
-    return p && plain(p.options[0].n).split(/[ ·]/).length && nBeats(p.options[0].n) === 4 && nBeats(p.options[1].n) === 4 &&
-      beats(p.options[0].n).length === 8; }), 'the eight-syllable lines have four beats in both options');
+  // beats, so "more bold parts" is never a cue. The three seven-syllable lines marked
+  // pending do not yet; she is deciding how to fix them, so they are reported, not
+  // failed. Every other item must match. When she decides, drop the pending exemption.
+  const unequal = pairs.filter(x => nBeats(x.c) !== nBeats(x.f));
+  const pending = unequal.filter(x => x.e.pending);
+  if (pending.length) console.log(`  NOTE  options differ in number of beats (decision pending): ${pending.map(x => plain(x.c)).join('; ')}`);
+  ok(unequal.every(x => x.e.pending), 'correct reading and foil have the same number of beats (apart from the pending lines)' +
+    (unequal.some(x => !x.e.pending) ? ' (' + unequal.filter(x => !x.e.pending).map(x => plain(x.c)).join('; ') + ')' : ''));
+  ok(pairs.filter(x => x.e.pending).every(x => nBeats(x.c) !== nBeats(x.f)), 'nothing is marked pending that no longer needs it');
 }
 ok(screens.filter(s => s.demo).every(s => !clash(s.demo)), 'no demo has two beats in a row');
-ok(sorts.every(s => parse(s.n).length === 1 && beats(s.n).filter(Boolean).length === 1 && beats(s.n).length === 2),
-  'every sorted item is one two-syllable word with exactly one beat');
 {
-  const first = sorts.filter(s => beats(s.n)[0]).length;
-  ok(first === sorts.length / 2, `sorted words split evenly between DUM-da and da-DUM (${first} of ${sorts.length} first)`);
+  const s3 = D.sessions[2].screens.filter(s => s.kind === 'sort');
+  ok(s3.filter(s => s.from === 'first-words').length === s3.length / 2, 'game 3 sorts half big-beat-first and half big-beat-last words');
+  ok(D.sessions[2].shuffle && s3.every(s => D.sessions[2].shuffle.includes(s.id)), 'game 3 shuffles the order of its sort questions');
 }
-ok(D.sessions[0].screens.filter(s => s.kind === 'pick' && parse(s.options[0].n).length === 1)
-  .every(p => beats(p.options.find(o => o.correct).n)[0]), 'game 1 words all have the big beat first');
-ok(D.sessions[1].screens.filter(s => s.kind === 'pick' && parse(s.options[0].n).length === 1)
-  .every(p => !beats(p.options.find(o => o.correct).n)[0]), 'game 2 words all have the big beat last');
-ok([...picks, ...sorts].every(s => s.emoji), 'every question shows a picture for children still learning to read');
-ok(screens.filter(s => s.kind !== 'pick' && s.kind !== 'sort').every(s => s.say && s.text),
+ok(D.sessions[0].screens.filter(s => s.from).every(s => /^first-/.test(s.from)), 'game 1 draws only big-beat-first items');
+ok(D.sessions[1].screens.filter(s => s.from).every(s => /^last-/.test(s.from)), 'game 2 draws only big-beat-last items');
+ok(Object.keys(P).every(k => P[k].every(e => e.emoji)), 'every item shows a picture for children still learning to read');
+ok(screens.filter(s => !s.from).every(s => s.say && s.text),
   'every talk and wrap-up screen has on-screen text and a narration script');
 
 // The stress cue is size and weight, never capitals: no beat syllable is
@@ -120,7 +143,13 @@ ok(screens.filter(s => s.pup).every(s => s.pupAlt && /^Prosody Pup/.test(s.pupAl
 const clips = [...screens.filter(s => s.clip).map(s => s.clip.src), '../audio/dum-da.mp3', '../audio/da-dum.mp3'];
 ok(clips.every(c => fs.existsSync(path.join(DIR, c))), 'every recording the page plays exists');
 ok(fs.existsSync(path.join(ROOT, 'rhythm-audio.js')), 'the shared beat player exists');
-const missingVoice = screens.filter(s => s.kind !== 'pick' && s.kind !== 'sort')
+{
+  let current = true;
+  try { require('child_process').execFileSync(process.execPath, [path.join(DIR, 'build_review.js'), '--check'], { stdio: 'pipe' }); }
+  catch (e) { current = false; }
+  ok(current, 'REVIEW-ITEMS.md matches lessons.js (run node young-readers/build_review.js after changing items)');
+}
+const missingVoice = screens.filter(s => !s.from)
   .filter(s => !fs.existsSync(path.join(DIR, 'audio', 'pup', s.id + '.mp3')));
 if (missingVoice.length) console.log(`  NOTE  Prosody Pup narration not recorded yet for ${missingVoice.length} screens (the Hear Pup button stays hidden until it is)`);
 
@@ -254,20 +283,75 @@ ok(YR.state().i === 10, 'Back returns to the previous screen');
 next(); next();
 ok(YR.state().s === 1 && YR.state().i === 0, 'Next game opens game 2');
 
-// Game 3 sort question.
-$('#yr-home').click();
-ok($$('.yr-card')[0].textContent.indexOf('✓') < 0, 'game 1 not ticked while a question was skipped');
+// Each play draws its own items: no repeats within a play, a fresh draw on replay.
+const drawn = sess => sess.screens.filter(x => x.from).map(x => YR.item(x.id).key);
+{
+  const g1 = D.sessions[0];
+  ok(new Set(drawn(g1)).size === drawn(g1).length, 'no item appears twice in one play of game 1');
+  ok(g1.screens.filter(x => x.from).every(x => YR.item(x.id).key.startsWith(x.from + ':')), 'every slot is filled from its own pool');
+  const keyNow = YR.item('s1-q1').key;
+  $('#yr-back').click(); $('#yr-back').click();
+  ok(YR.item('s1-q1').key === keyNow, 'Back keeps the same items within a play');
+}
+// Replays: start game 1 several times and collect the draws.
+{
+  const sets = new Set();
+  let fresh = true;
+  for (let r = 0; r < 6; r++) {
+    $('#yr-home').click();
+    $('.yr-card[data-session="s1"]').click();
+    sets.add(drawn(D.sessions[0]).join('|'));
+    if (Object.keys(YR.state().solved).some(id => id.startsWith('s1-'))) fresh = false;
+  }
+  ok(sets.size > 1, 'replaying game 1 draws different items (' + sets.size + ' different sets in 6 plays)');
+  ok(fresh, 'a replay starts with no answers carried over');
+}
+// A pick question shows the drawn word's correct reading and its foil.
+{
+  $('#yr-home').click();
+  $('.yr-card[data-session="s1"]').click();
+  for (let k = 0; k < 4; k++) next();
+  const it = YR.item('s1-q1');
+  const shown = $$('.yr-choose').map(c => c.getAttribute('aria-label'));
+  ok(shown.some(l => l.includes(YR.twin(it.options[0].n))) && shown.some(l => l.includes(YR.twin(YR.flip(it.options[0].n)))),
+    'the pick question offers the drawn word with its beat on each syllable');
+  ok($('.yr-emoji').textContent === it.emoji, 'the picture matches the drawn word');
+  // Finish game 1 with every answer right first time: the card is ticked.
+  for (let k = 0; k < 7; k++) { $('.yr-choose[data-correct="true"]').click(); next(); }
+  ok(D.sessions[0].screens[YR.state().i].kind === 'end' && /7 of 7/.test($('[data-tally]').textContent), 'all right first time: 7 of 7');
+  $('#yr-home').click();
+  ok($$('.yr-card')[0].textContent.indexOf('✓') > -1, 'a finished game is ticked on the home screen');
+}
+
+// Game 3 sort questions.
 $('.yr-card[data-session="s3"]').click();
 next();
-ok(!visibleCapsDum() && $$('.yr-bin .yr-dum').length === 2, 'sort bins show dum in lower case, larger and bolder');
-ok($('.yr-plain') && $('.yr-plain').textContent === 'panda' && !$('.yr-beat'), 'a sort question shows the word unmarked');
-$('.yr-choose[data-correct="false"]').click();
-ok(!YR.state().solved['s3-q1'], 'wrong bin does not solve');
-$('.yr-choose[data-correct="true"]').click();
-ok(YR.state().solved['s3-q1'] && $$('.yr-beat').map(x => x.textContent).join() === 'pan', 'right bin reveals the marked word');
-ok(/big beat first/.test($('#yr-msg').textContent), 'feedback says where the beat is');
-next();
-ok($('.yr-choose[data-correct="true"]').getAttribute('aria-label') === 'da DUM, big beat last', 'giraffe: the correct bin is big beat last');
+{
+  const it = YR.item('s3-q1');
+  ok(!visibleCapsDum() && $$('.yr-bin .yr-dum').length === 2, 'sort bins show dum in lower case, larger and bolder');
+  ok($('.yr-plain') && $('.yr-plain').textContent === YR.plainOf(it.n) && !$('.yr-beat'), 'a sort question shows the drawn word unmarked');
+  $('.yr-choose[data-correct="false"]').click();
+  ok(!YR.state().solved['s3-q1'], 'wrong bin does not solve');
+  $('.yr-choose[data-correct="true"]').click();
+  const beatSyl = YR.parse(it.n)[0].syls.filter(x => x.beat)[0].text;
+  ok(YR.state().solved['s3-q1'] && $$('.yr-beat').map(x => x.textContent).join() === beatSyl, 'right bin reveals the marked word');
+  const first = YR.parse(it.n)[0].syls[0].beat;
+  ok(new RegExp('big beat ' + (first ? 'first' : 'last')).test($('#yr-msg').textContent), 'feedback says where the beat is');
+  ok($('.yr-choose[data-correct="true"]').getAttribute('aria-label') === (first ? 'DUM da, big beat first' : 'da DUM, big beat last'),
+    'the correct bin matches where the drawn word has its beat');
+}
+{
+  const s3 = D.sessions[2].screens.filter(x => x.kind === 'sort');
+  const patterns = new Set();
+  for (let r = 0; r < 8; r++) {
+    $('#yr-home').click();
+    $('.yr-card[data-session="s3"]').click();
+    const ks = s3.map(x => YR.item(x.id).key);
+    ok(ks.filter(k => k.startsWith('first-words:')).length === 4 && new Set(ks).size === 8, 'every play sorts four words of each kind, none twice');
+    patterns.add(ks.map(k => k.startsWith('first') ? 'F' : 'L').join(''));
+  }
+  ok(patterns.size > 1, 'the first/last order of the sort questions changes from play to play');
+}
 
 // No exceptions if the beat player is unavailable.
 {
