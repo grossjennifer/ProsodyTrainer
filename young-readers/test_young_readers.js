@@ -60,6 +60,7 @@ const notations = [...picks.flatMap(p => p.options.map(o => o.n)), ...sorts.map(
   ...screens.filter(s => s.demo).map(s => s.demo)];
 
 ok(D.sessions.length === 3, 'three games');
+ok(D.sessions.every(s => beats(s.title).some(Boolean) && !clash(s.title)), 'every game title carries the beat cue, with no two beats in a row');
 ok(D.sessions.every(s => s.screens[s.screens.length - 1].kind === 'end'), 'every game ends on a wrap-up screen');
 ok(new Set(screens.map(s => s.id)).size === screens.length, 'screen ids are unique (they name the narration files)');
 ok(notations.every(n => /^[A-Za-z{}·, ]+$/.test(n) && !/\{\}|\{[^}]*·|·[^{]*\}|\{[^}]*\{/.test(n)),
@@ -75,6 +76,17 @@ ok(picks.every(p => p.options[0].n !== p.options[1].n), 'no pick question offers
 ok(picks.every(p => p.options.every(o => beats(o.n).length === beats(p.options[0].n).length)),
   'both options have the same syllables');
 ok(picks.every(p => !clash(p.options.find(o => o.correct).n)), 'no correct reading has two beats in a row');
+{ // Dec 13 2026: Prof. Gross agreed the two options should have the same number of
+  // beats, so "more bold parts" is never a cue. Three 7-syllable lines do not yet;
+  // she is deciding how to fix them, so they are reported, not failed. When she
+  // decides, turn this into an ok() check.
+  const nBeats = n => beats(n).filter(Boolean).length;
+  const unequal = picks.filter(p => nBeats(p.options[0].n) !== nBeats(p.options[1].n));
+  if (unequal.length) console.log(`  NOTE  options differ in number of beats (decision pending): ${unequal.map(p => p.id).join(', ')}`);
+  ok(['s1-q7', 's3-q12'].every(id => { const p = picks.find(x => x.id === id);
+    return p && plain(p.options[0].n).split(/[ ·]/).length && nBeats(p.options[0].n) === 4 && nBeats(p.options[1].n) === 4 &&
+      beats(p.options[0].n).length === 8; }), 'the eight-syllable lines have four beats in both options');
+}
 ok(screens.filter(s => s.demo).every(s => !clash(s.demo)), 'no demo has two beats in a row');
 ok(sorts.every(s => parse(s.n).length === 1 && beats(s.n).filter(Boolean).length === 1 && beats(s.n).length === 2),
   'every sorted item is one two-syllable word with exactly one beat');
@@ -120,9 +132,10 @@ ok(!/text-transform:\s*uppercase/i.test(html), 'nothing on the page is uppercase
 
 // ---------------------------------------------------------------- draft gate
 if (D.draft) {
-  ok(/<meta name="robots" content="noindex">/.test(html), 'draft: page carries noindex');
-  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  ok(!/young-readers/.test(sitemap), 'draft: not in sitemap.xml');
+  // Dec 13 2026: Prof. Gross wants the draft searchable, so long as it is labelled a
+  // draft wherever a search result or a visitor would see it.
+  ok(/<title>[^<]*\(Draft\)[^<]*<\/title>/.test(html), 'draft: the page title says (Draft), so search results do too');
+  ok(/<meta name="description" content="Draft, in progress:/.test(html), 'draft: the search description begins "Draft, in progress"');
   const linkers = [];
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -132,10 +145,21 @@ if (D.draft) {
       else if (e.name.endsWith('.html') && /href="[^"]*young-readers/.test(fs.readFileSync(full, 'utf8'))) linkers.push(path.relative(ROOT, full));
     }
   })(ROOT);
-  ok(!linkers.length, 'draft: no other page links to it' + (linkers.length ? ' (' + linkers.join(', ') + ')' : ''));
+  // Dec 13 2026: Prof. Gross made the draft available from the homepage, marked
+  // as a draft. That card is the only link allowed, and it must say so.
+  const others = linkers.filter(f => f !== 'index.html');
+  ok(!others.length, 'draft: no page but the homepage links to it' + (others.length ? ' (' + others.join(', ') + ')' : ''));
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const cards = [...home.matchAll(/<a [^>]*href="young-readers\/"[^>]*>([\s\S]*?)<\/a>/g)];
+  ok(cards.length <= 1 && cards.every(c => /class="site-card site-card-upcoming"/.test(c[0]) && /Draft, in progress/.test(c[1])),
+    'draft: the homepage card, if present, is tagged "Draft, in progress"');
+  ok(/Draft, in progress\./.test(html), 'draft: the page itself says "Draft, in progress"');
 } else {
-  ok(!/noindex/.test(html), 'approved: noindex removed');
+  ok(!/\(Draft\)|Draft, in progress/.test(html), 'approved: draft labels removed');
 }
+ok(!/noindex/.test(html), 'the page is searchable');
+ok(/<loc>https:\/\/prosodytrainer\.com\/young-readers\/<\/loc>/.test(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8')),
+  'listed in the sitemap');
 ok(!/localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon/.test(html), 'the page stores and sends nothing');
 
 // ---------------------------------------------------------------- behaviour
@@ -162,6 +186,12 @@ const next = () => $('#yr-next').click();
 const YR = w.YoungReaders;
 
 ok($$('.yr-card').length === 3, 'home shows three game cards');
+ok($$('.yr-card strong .yr-beat').map(x => x.textContent).join() === 'Big,last,Mix,up',
+  'game titles show the cue: Big beat first, Big beat last, Mix it up');
+ok(!/DUM|BIG|LAST|MIX|UP\b/.test([...doc.querySelectorAll('.yr-card')].map(c => c.textContent).join(' ')),
+  'game cards use no capitals as the cue');
+ok($$('.yr-card .yr-dum').length === 4, 'card subtitles show dum larger and bolder');
+ok($('.yr-card').getAttribute('aria-label') === 'Game 1: Big beat first, DUM da', 'cards have a plain accessible name');
 ok(!$('#yr-draft').hidden === !!D.draft, 'preview notice shown exactly while draft');
 ok($('#yr-next').hidden, 'no Next on the home screen');
 
@@ -212,12 +242,15 @@ for (let k = 0; k < 4; k++) { next(); $('.yr-choose[data-correct="true"]').click
 next();
 ok(YR.state().i === 9 && !YR.state().solved['s1-q6'], 'on the line question, not yet answered');
 next();   // Skip
-ok(D.sessions[0].screens[YR.state().i].kind === 'end', 'Skip moves on to the wrap-up');
-ok($('[data-tally]').getAttribute('data-tally') === '4' && /4 of 6/.test($('[data-tally]').textContent),
-  'tally counts first-try answers only (4 of 6: one retried, one skipped)');
+ok(YR.state().i === 10 && $$('.yr-choose').length === 2, 'Skip moves on to the next question');
+$('.yr-choose[data-correct="true"]').click();
+next();
+ok(D.sessions[0].screens[YR.state().i].kind === 'end', 'then the wrap-up');
+ok($('[data-tally]').getAttribute('data-tally') === '5' && /5 of 7/.test($('[data-tally]').textContent),
+  'tally counts first-try answers only (5 of 7: one retried, one skipped)');
 ok($('#yr-next').textContent === 'Next game', 'wrap-up offers the next game');
 $('#yr-back').click();
-ok(YR.state().i === 9, 'Back returns to the previous screen');
+ok(YR.state().i === 10, 'Back returns to the previous screen');
 next(); next();
 ok(YR.state().s === 1 && YR.state().i === 0, 'Next game opens game 2');
 

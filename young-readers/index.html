@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rhythm Trainer for Young Readers | Prosody Trainer</title>
-  <!-- DRAFT: remove noindex only when Prof. Gross has approved every marking in lessons.js -->
-  <meta name="robots" content="noindex">
-  <meta name="description" content="Short beat games with Prosody Pup for children ages 6 to 8: hear the big beat in words and lines. Nothing your child chooses is recorded.">
+  <title>Rhythm Trainer for Young Readers (Draft) | Prosody Trainer</title>
+  <!-- DRAFT (Dec 13 2026): public, searchable and linked from the homepage, and labelled
+       "Draft, in progress" in the title, the description and on the page until Prof. Gross
+       has approved every marking in lessons.js -->
+  <meta name="description" content="Draft, in progress: short beat games with Prosody Pup for children ages 6 to 8, for hearing the big beat in words and lines. Nothing your child chooses is recorded.">
   <link rel="canonical" href="https://prosodytrainer.com/young-readers/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#FAF6EF">
@@ -64,7 +65,8 @@
       border-radius: 16px; background: #fff; color: var(--ink); cursor: pointer; }
     .yr-card:hover, .yr-card:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); outline: none; }
     .yr-card strong { display: block; font-size: 1.5rem; }
-    .yr-card span { color: var(--ink-soft); font-size: 1.15rem; }
+    .yr-card > span { color: var(--ink-soft); font-size: 1.15rem; }
+    .yr-card .yr-marked, .yr-card .yr-marked.is-line { font-size: inherit; line-height: inherit; }
 
     .yr-nav { margin-top: 1.6rem; display: flex; gap: .8rem; flex-wrap: wrap; }
     .yr-progress { font-family: var(--sans); color: var(--ink-soft); font-size: 1rem; margin: .4rem 0 0; }
@@ -98,8 +100,8 @@
           <p class="yr-progress" id="yr-progress"></p>
         </div>
 
-        <p class="yr-draft" id="yr-draft" hidden>Preview. The words and markings on this page are drafts
-        and have not yet been checked.</p>
+        <p class="yr-draft" id="yr-draft" hidden><strong>Draft, in progress.</strong> The words and markings
+        are still being checked, and Prosody Pup’s voice is not added yet.</p>
 
         <section id="yr-screen" class="yr-screen" aria-live="off">
           <noscript><p>The Rhythm Trainer for Young Readers needs JavaScript to run.</p></noscript>
@@ -356,9 +358,17 @@
         b.className = 'yr-card';
         b.setAttribute('data-session', sess.id);
         var done = scored(sess).every(function (x) { return state.solved[x.id]; });
-        b.innerHTML = '<strong></strong><span></span>';
-        b.querySelector('strong').textContent = (k + 1) + '. ' + sess.title + (done ? ' ✓' : '');
-        b.querySelector('span').textContent = sess.pattern;
+        // The title shows the stress cue itself (larger and bolder, never capitals).
+        var strong = document.createElement('strong');
+        strong.appendChild(document.createTextNode((k + 1) + '. '));
+        strong.appendChild(marked(sess.title));
+        if (done) strong.appendChild(document.createTextNode(' ✓'));
+        var sub = document.createElement('span');
+        sub.innerHTML = rich(sess.pattern);
+        b.appendChild(strong);
+        b.appendChild(sub);
+        b.setAttribute('aria-label', 'Game ' + (k + 1) + ': ' + plainOf(sess.title) + ', ' +
+          sess.pattern.replace(/-/g, ' ') + (done ? ', done' : ''));
         b.addEventListener('click', function () { state.s = k; state.i = 0; render(); });
         cards.appendChild(b);
       });
@@ -541,7 +551,7 @@
         nextBtn.hidden = backBtn.hidden = homeBtn.hidden = true;
       } else {
         var sess = session(), sc = screen();
-        progEl.textContent = 'Game ' + (state.s + 1) + ': ' + sess.title + ' • ' + (state.i + 1) + ' of ' + sess.screens.length;
+        progEl.textContent = 'Game ' + (state.s + 1) + ': ' + plainOf(sess.title) + ' • ' + (state.i + 1) + ' of ' + sess.screens.length;
         if (sc.kind === 'talk') renderTalk(sc);
         else if (sc.kind === 'pick') renderPick(sc);
         else if (sc.kind === 'sort') renderSort(sc);

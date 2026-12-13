@@ -1,8 +1,9 @@
 /* Young Readers Rhythm Trainer: lesson content.
  *
  * DRAFT (Dec 13 2026). Every marking below is a draft for Prof. Gross to
- * approve. While `draft` is true the page carries noindex, is not linked from
- * the site, and is not in sitemap.xml; test_young_readers.js asserts all three.
+ * approve. While `draft` is true the page is public and searchable but says
+ * "Draft" in its title, its description and a notice on the page, and the
+ * homepage card is tagged "Draft, in progress". test_young_readers.js asserts this.
  *
  * Notation
  *   {syl}   the beat syllable (shown slightly larger and bolder, not in capitals)
@@ -20,6 +21,9 @@
  *         big-beat-first (DUM-da) or big-beat-last (da-DUM).
  *   end   Session wrap-up with the first-try tally.
  *
+ * Game titles use the same notation, so the cue is visible from the first
+ * screen: "{Big} beat first", "Big beat {last}", "{Mix} it {up}".
+ *
  * Every screen has an id. Prosody Pup's voice for a screen is
  * audio/pup/<id>.mp3; the "Hear Pup" button appears only once that file
  * exists. The words Pup says are in `say` (see NARRATION-SCRIPT.md).
@@ -30,7 +34,7 @@ window.YOUNG_READERS = {
   sessions: [
     {
       id: 's1',
-      title: 'Big beat first',
+      title: '{Big} beat first',
       pattern: 'DUM-da',
       screens: [
         { id: 's1-hi', kind: 'talk', pup: 'pup-hi.webp', pupAlt: 'Prosody Pup says: Hi, my name is Prosody Pup.',
@@ -62,6 +66,9 @@ window.YOUNG_READERS = {
         { id: 's1-q6', kind: 'pick', emoji: '⭐', word: 'Twinkle, twinkle, little star',
           options: [{ n: '{Twin}·kle, {twin}·kle, {lit}·tle {star}', correct: true },
                     { n: 'Twin·{kle}, twin·{kle}, lit·{tle} star' }] },
+        { id: 's1-q7', kind: 'pick', emoji: '🎃', word: 'Peter, Peter, pumpkin eater',
+          options: [{ n: '{Pe}·ter, {Pe}·ter, {pump}·kin {eat}·er', correct: true },
+                    { n: 'Pe·{ter}, Pe·{ter}, pump·{kin} eat·{er}' }] },
         { id: 's1-end', kind: 'end', pup: 'pup-keep-wagging.webp', pupAlt: 'Prosody Pup says: Keep wagging on!',
           text: 'You heard the big beat first: DUM-da!',
           say: 'Great job! You heard the big beat first. DUM da!' }
@@ -69,7 +76,7 @@ window.YOUNG_READERS = {
     },
     {
       id: 's2',
-      title: 'Big beat last',
+      title: 'Big beat {last}',
       pattern: 'da-DUM',
       screens: [
         { id: 's2-hi', kind: 'talk', pup: 'pup-one-step.webp', pupAlt: 'Prosody Pup says: One step at a time.',
@@ -108,7 +115,7 @@ window.YOUNG_READERS = {
     },
     {
       id: 's3',
-      title: 'Mix it up',
+      title: '{Mix} it {up}',
       pattern: 'DUM-da or da-DUM',
       screens: [
         { id: 's3-hi', kind: 'talk', pup: 'pup-checking-in.webp', pupAlt: 'Prosody Pup says: Just checking in!',
@@ -134,6 +141,9 @@ window.YOUNG_READERS = {
         { id: 's3-q11', kind: 'pick', emoji: '🐑', word: 'Mary had a little lamb',
           options: [{ n: '{Ma}·ry {had} a {lit}·tle {lamb}', correct: true },
                     { n: 'Ma·{ry} had {a} lit·{tle} lamb' }] },
+        { id: 's3-q12', kind: 'pick', emoji: '👛', word: 'Lucy Locket lost her pocket',
+          options: [{ n: '{Lu}·cy {Lock}·et {lost} her {pock}·et', correct: true },
+                    { n: 'Lu·{cy} Lock·{et} lost {her} pock·{et}' }] },
         { id: 's3-end', kind: 'end', pup: 'pup-brains-feet.webp',
           pupAlt: 'Prosody Pup says: You have brains in your head. You have feet in your shoes.',
           text: 'You can hear the beat in words and lines!',
