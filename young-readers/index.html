@@ -59,6 +59,8 @@
     .yr-msg.is-right { color: #14652A; }
     .yr-msg.is-wrong { color: #A51D21; }
     .yr-paws { font-size: 2.2rem; letter-spacing: .2em; }
+    .yr-varies { font-size: 1.05rem; line-height: 1.5; color: var(--ink-soft); border-left: 3px solid var(--line); padding: .2rem 0 .2rem .8rem; margin: .4rem 0 1rem; }
+    .yr-varies .yr-marked, .yr-varies .yr-marked.is-line { font-size: 1.15rem; line-height: inherit; color: var(--ink); }
 
     .yr-cards { display: grid; gap: 1rem; margin: 1.2rem 0; }
     .yr-card { display: block; width: 100%; text-align: left; font: inherit; padding: 1rem 1.2rem; border: 2px solid var(--boundary);
@@ -120,6 +122,8 @@
           a word that carries the beat (the stressed syllable) is shown slightly larger and bolder.
           Capital letters are left for ordinary spelling. Every pattern can be heard, spoken as
           “dum” (a beat) and “da” (no beat). Until Prosody Pup’s voice is added, please read each screen aloud with your child.</p>
+          <p>A few words, such as raccoon and goodbye, are said in different ways in different regions
+          and communities. When one of them comes up, a note appears after your child answers.</p>
           <p>Nothing your child chooses is recorded or sent anywhere. For older readers, try the
           <a href="../rhythm-trainer/">Rhythm Trainer</a>.</p>
         </div>
@@ -315,10 +319,29 @@
     }
     function itemFor(slot, entry) {
       var key = slot.from + ':' + plainOf(entry.n);
-      if (slot.kind === 'sort') return { key: key, emoji: entry.emoji, n: entry.n };
-      return { key: key, emoji: entry.emoji, word: plainOf(entry.n),
+      if (slot.kind === 'sort') return { key: key, emoji: entry.emoji, n: entry.n, varies: !!entry.varies };
+      return { key: key, emoji: entry.emoji, word: plainOf(entry.n), varies: !!entry.varies,
         options: [{ n: entry.n, correct: true }, { n: entry.foil || flip(entry.n) }] };
     }
+    /* A word said both ways in different places: after the child first answers,
+       a note for grown-ups shows the other way of saying it. Not before, so the
+       note never gives the answer away. */
+    function variesNote(it, n) {
+      var p = document.createElement('p');
+      p.className = 'yr-varies';
+      p.setAttribute('data-varies', '');
+      p.appendChild(document.createTextNode('A note for grown-ups: people in different places say this word in different ways. Some say '));
+      p.appendChild(marked(flip(n)));
+      p.appendChild(document.createTextNode(', and some say '));
+      p.appendChild(marked(n));
+      p.appendChild(document.createTextNode('. Both are fine. This game uses the second.'));
+      return p;
+    }
+    function showVaries(it, n) {
+      if (!it.varies || screenEl.querySelector('[data-varies]')) return;
+      screenEl.appendChild(variesNote(it, n));
+    }
+
     function startSession(k) {
       var sess = D.sessions[k];
       var decks = {};
@@ -485,6 +508,7 @@
         choose.addEventListener('click', function () {
           if (state.solved[sc.id] || choose.classList.contains('is-wrong')) return;
           attempt(sc, !!opt.correct);
+          showVaries(it, it.options[0].n);
           if (opt.correct) {
             choose.classList.add('is-right');
             setMsg('Yes! That one sounds right.', 'right');
@@ -501,6 +525,7 @@
         box.appendChild(row);
       });
       screenEl.appendChild(box);
+      if (state.tries[sc.id]) showVaries(it, it.options[0].n);
     }
 
     function renderSort(sc) {
@@ -543,6 +568,7 @@
           if (state.solved[sc.id] || choose.classList.contains('is-wrong')) return;
           var ok = bin.first === first;
           attempt(sc, ok);
+          showVaries(it, it.n);
           if (ok) {
             choose.classList.add('is-right');
             setMsg('Yes! ' + plainOf(it.n) + ' has the big beat ' + (first ? 'first.' : 'last.'), 'right');
@@ -559,6 +585,7 @@
         bins.appendChild(col);
       });
       screenEl.appendChild(bins);
+      if (state.tries[sc.id]) showVaries(it, it.n);
     }
 
     function renderEnd(sc) {

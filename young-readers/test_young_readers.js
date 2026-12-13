@@ -122,6 +122,11 @@ ok(screens.filter(s => s.demo).every(s => !clash(s.demo)), 'no demo has two beat
 ok(D.sessions[0].screens.filter(s => s.from).every(s => /^first-/.test(s.from)), 'game 1 draws only big-beat-first items');
 ok(D.sessions[1].screens.filter(s => s.from).every(s => /^last-/.test(s.from)), 'game 2 draws only big-beat-last items');
 ok(Object.keys(P).every(k => P[k].every(e => e.emoji)), 'every item shows a picture for children still learning to read');
+{ // Dec 13 2026: words said both ways in different regions and communities carry a note.
+  const varies = Object.values(P).flat().filter(e => e.varies).map(e => plain(e.n)).sort().join();
+  ok(varies === 'ballet,goodbye,raccoon,surprise', 'raccoon, surprise, goodbye and ballet are marked as said both ways');
+  ok(Object.values(P).flat().filter(e => e.varies).every(e => parse(e.n).length === 1), 'only single words carry the said-both-ways note');
+}
 ok(screens.filter(s => !s.from).every(s => s.say && s.text),
   'every talk and wrap-up screen has on-screen text and a narration script');
 
@@ -334,7 +339,8 @@ next();
   ok(!YR.state().solved['s3-q1'], 'wrong bin does not solve');
   $('.yr-choose[data-correct="true"]').click();
   const beatSyl = YR.parse(it.n)[0].syls.filter(x => x.beat)[0].text;
-  ok(YR.state().solved['s3-q1'] && $$('.yr-beat').map(x => x.textContent).join() === beatSyl, 'right bin reveals the marked word');
+  ok(YR.state().solved['s3-q1'] && $$('#yr-screen > p:not([data-varies]) .yr-beat').map(x => x.textContent).join() === beatSyl,
+    'right bin reveals the marked word');
   const first = YR.parse(it.n)[0].syls[0].beat;
   ok(new RegExp('big beat ' + (first ? 'first' : 'last')).test($('#yr-msg').textContent), 'feedback says where the beat is');
   ok($('.yr-choose[data-correct="true"]').getAttribute('aria-label') === (first ? 'DUM da, big beat first' : 'da DUM, big beat last'),
@@ -352,6 +358,36 @@ next();
   }
   ok(patterns.size > 1, 'the first/last order of the sort questions changes from play to play');
 }
+
+// Words said both ways: the grown-up note appears only after the child first answers.
+{
+  $('#yr-home').click();
+  $('.yr-card[data-session="s2"]').click();
+  YR.state().draw['s2-q1'] = { key: 'last-words:raccoon', emoji: '🦝', word: 'raccoon', varies: true,
+    options: [{ n: 'rac·{coon}', correct: true }, { n: '{rac}·coon' }] };
+  for (let k = 0; k < 4; k++) next();
+  ok($('.yr-emoji').textContent === '🦝' && !$('[data-varies]'), 'no pronunciation note before the child answers');
+  $('.yr-choose[data-correct="false"]').click();
+  const note = $('[data-varies]');
+  ok(note && /different places/.test(note.textContent) && /Both are fine/.test(note.textContent), 'after an answer, a note says the word is said both ways');
+  ok(note && $$('[data-varies] .yr-beat').map(x => x.textContent).join() === 'rac,coon', 'the note shows both ways with the size-and-weight cue');
+  ok(note && !/RAC|COON/.test(note.textContent), 'the note uses no capitals');
+  $('.yr-choose[data-correct="true"]').click();
+  ok($$('[data-varies]').length === 1, 'the note appears once');
+  next(); $('#yr-back').click();
+  ok($$('[data-varies]').length === 1, 'the note is still there on returning to the answered question');
+  next();
+  ok(!$('[data-varies]'), 'no note on a word said only one way');
+
+  $('#yr-home').click();
+  $('.yr-card[data-session="s3"]').click();
+  YR.state().draw['s3-q1'] = { key: 'last-words:surprise', emoji: '🎁', n: 'sur·{prise}', varies: true };
+  next();
+  ok(!$('[data-varies]'), 'sort: no note before answering, so it cannot give the answer away');
+  $('.yr-choose[data-correct="true"]').click();
+  ok($('[data-varies]') && $$('[data-varies] .yr-beat').map(x => x.textContent).join() === 'sur,prise', 'sort: the note appears after answering');
+}
+ok(/A few words, such as raccoon and goodbye, are said in different ways/.test(html), 'the grown-up section explains the pronunciation notes');
 
 // No exceptions if the beat player is unavailable.
 {

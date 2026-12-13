@@ -61,7 +61,8 @@ Object.keys(D.pools).forEach(k => {
   D.pools[k].forEach(e => {
     const foil = e.foil || flip(e.n);
     const b = nBeats(e.n) === nBeats(foil) ? `${nBeats(e.n)} / ${nBeats(foil)}` : `**${nBeats(e.n)} / ${nBeats(foil)}** (unequal)`;
-    const note = [e.pending ? 'pending: foil has one beat fewer' : '', e.flag || ''].filter(Boolean).join('; ');
+    const note = [e.pending ? 'pending: foil has one beat fewer' : '',
+      e.varies ? 'said both ways in different places; the page shows a note after the child answers' : '', e.flag || ''].filter(Boolean).join('; ');
     out += `| [ ] | ${e.emoji} | ${show(e.n)} | ${show(foil)} | ${b} | ${note ? '⚑ ' + note : ''} |\n`;
   });
 });

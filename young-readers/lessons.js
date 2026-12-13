@@ -31,6 +31,9 @@
  *   `pending: true` marks the three seven-syllable lines whose foil has one beat
  *   fewer than the correct reading (Dec 13: Prof. Gross is deciding how to fix them).
  *   `flag` notes a draft item worth a second look.
+ *   `varies: true` marks a word said both ways in different regions and
+ *   communities (Dec 13: Prof. Gross asked for a note on the page). After the
+ *   child first answers, a note for grown-ups shows the other way of saying it.
  *   A game's `shuffle` list names slots whose order is also shuffled each play,
  *   so the sort words in game 3 never fall into a predictable first/last pattern.
  *
@@ -79,7 +82,7 @@ window.YOUNG_READERS = {
       { emoji: '🦒', n: 'gi·{raffe}' },
       { emoji: '🎸', n: 'gui·{tar}' },
       { emoji: '🛶', n: 'ca·{noe}' },
-      { emoji: '🦝', n: 'rac·{coon}', flag: 'some speakers say RAC-coon' },
+      { emoji: '🦝', n: 'rac·{coon}', varies: true },
       { emoji: '📺', n: 'car·{toon}' },
       { emoji: '🏨', n: 'ho·{tel}' },
       { emoji: '🧴', n: 'sham·{poo}' },
@@ -89,9 +92,9 @@ window.YOUNG_READERS = {
       { emoji: '🏆', n: 'a·{ward}' },
       { emoji: '😴', n: 'a·{sleep}' },
       { emoji: '😨', n: 'a·{fraid}' },
-      { emoji: '🎁', n: 'sur·{prise}', flag: 'some speakers say SUR-prise' },
-      { emoji: '👋', n: 'good·{bye}', flag: 'GOOD-bye is also common' },
-      { emoji: '🩰', n: 'bal·{let}', flag: 'British English says BAL-let' },
+      { emoji: '🎁', n: 'sur·{prise}', varies: true },
+      { emoji: '👋', n: 'good·{bye}', varies: true },
+      { emoji: '🩰', n: 'bal·{let}', varies: true },
       { emoji: '🥖', n: 'ba·{guette}', flag: 'may be unfamiliar at ages 6 to 8' },
       { emoji: '😕', n: 'con·{fused}' }
     ],
