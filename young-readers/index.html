@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhythm Trainer for Young Readers | Prosody Trainer</title>
+  <!-- DRAFT: remove noindex only when Prof. Gross has approved every marking in lessons.js -->
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Short beat games with Prosody Pup for children ages 6 to 8: hear the big beat in words and lines. Nothing your child chooses is recorded.">
+  <link rel="canonical" href="https://prosodytrainer.com/young-readers/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#FAF6EF">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../site.css">
+  <style>
+    .yr-wrap { max-width: 44rem; margin: 0 auto; padding: 1rem 0 3rem; }
+    .yr-hero h1 { margin: 1.4rem 0 0; font-family: var(--serif); font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.15; }
+    .yr-screen { font-family: var(--sans); font-size: 1.45rem; line-height: 1.5; }
+    .yr-screen h2 { font-family: var(--sans); font-size: 1.7rem; line-height: 1.25; margin: 1.4rem 0 .8rem; }
+    .yr-screen h2:focus { outline: none; }
+    .yr-screen p { margin: 0 0 1rem; }
+    .yr-pup { display: block; margin: 1rem 0; max-width: 100%; width: auto; max-height: 18rem; border-radius: 10px; }
+    .yr-emoji { font-size: 4.5rem; line-height: 1; margin: .6rem 0 .4rem; }
+
+    /* The stress cue for young readers: ordinary spelling, with the beat
+       syllable slightly larger and bolder. Capitals are never used as the cue,
+       because children ages 6-8 are still learning what capitals mean. */
+    .yr-marked { font-family: var(--sans); font-size: 2.4rem; line-height: 1.5; letter-spacing: .01em; }
+    .yr-marked.is-line { font-size: 1.9rem; }
+    .yr-syl { font-weight: 400; border-radius: 6px; transition: background-color .08s; }
+    .yr-beat { font-weight: 800; font-size: 1.3em; }
+    .yr-syl.is-on { background: var(--glow-halo); }
+    .yr-plain { font-family: var(--sans); font-size: 2.6rem; font-weight: 400; }
+
+    .yr-btn { font: inherit; font-size: 1.25rem; font-weight: 650; min-height: 3.2rem; padding: .6rem 1.2rem;
+      border: 2px solid var(--boundary); border-radius: 14px; background: #fff; color: var(--ink); cursor: pointer; }
+    .yr-btn:hover, .yr-btn:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); outline: none; }
+    .yr-btn[hidden] { display: none; }
+    .yr-row { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin: .6rem 0 1.2rem; }
+
+    .yr-options { display: grid; gap: 1rem; margin: 1rem 0; }
+    .yr-option { display: flex; gap: .8rem; align-items: stretch; }
+    .yr-choose { flex: 1; text-align: left; padding: .6rem 1.1rem; border: 3px solid var(--boundary); border-radius: 16px;
+      background: #fff; color: var(--ink); cursor: pointer; font: inherit; }
+    .yr-choose:hover, .yr-choose:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); outline: none; }
+    .yr-choose .yr-marked { font-size: 2rem; }
+    .yr-choose .yr-marked.is-line { font-size: 1.55rem; }
+    .yr-choose.is-right { border-color: #14652A; background: #EAF6EC; }
+    .yr-choose.is-wrong { border-color: #A51D21; background: #FBECEC; cursor: default; }
+    .yr-listen { min-width: 4.2rem; font-size: 1.6rem; }
+    .yr-bins { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .yr-bin { display: grid; gap: .5rem; }
+    .yr-bin .yr-choose { text-align: center; }
+    .yr-bin-name { display: block; font-size: 1.8rem; }
+    .yr-dum { font-weight: 800; font-size: 1.3em; }
+    .yr-bin-gloss { display: block; font-size: 1.05rem; color: var(--ink-soft); }
+    .yr-msg { font-size: 1.45rem; font-weight: 700; min-height: 2.2rem; }
+    .yr-msg.is-right { color: #14652A; }
+    .yr-msg.is-wrong { color: #A51D21; }
+    .yr-paws { font-size: 2.2rem; letter-spacing: .2em; }
+
+    .yr-cards { display: grid; gap: 1rem; margin: 1.2rem 0; }
+    .yr-card { display: block; width: 100%; text-align: left; font: inherit; padding: 1rem 1.2rem; border: 2px solid var(--boundary);
+      border-radius: 16px; background: #fff; color: var(--ink); cursor: pointer; }
+    .yr-card:hover, .yr-card:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); outline: none; }
+    .yr-card strong { display: block; font-size: 1.5rem; }
+    .yr-card span { color: var(--ink-soft); font-size: 1.15rem; }
+
+    .yr-nav { margin-top: 1.6rem; display: flex; gap: .8rem; flex-wrap: wrap; }
+    .yr-progress { font-family: var(--sans); color: var(--ink-soft); font-size: 1rem; margin: .4rem 0 0; }
+    .yr-note { color: var(--ink-soft); font-size: 1rem; margin-top: 2.5rem; }
+    .yr-note h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+    .yr-draft { background: #FFFFE5; border: 1px solid #D9D6A1; border-radius: 6px; padding: .8rem 1rem; font-size: 1rem; }
+    @media (max-width: 34rem) { .yr-bins { grid-template-columns: 1fr; } .yr-marked { font-size: 2rem; } }
+    @media (prefers-reduced-motion: reduce) { .yr-syl { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+
+    <header>
+      <nav aria-label="Site navigation">
+        <a class="brand-link" href="../">Prosody Trainer<span class="dot">&#9679;</span></a>
+        <div class="site-nav-links">
+          <a href="../#tools">Tools</a>
+          <a href="../learn/">Learn</a>
+          <a href="../#science">Science</a>
+          <a href="../#research">Research</a>
+          <a href="../#about">About and contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="yr-wrap">
+        <div class="yr-hero">
+          <h1>Rhythm Trainer for Young Readers<span class="dot">.</span></h1>
+          <p class="yr-progress" id="yr-progress"></p>
+        </div>
+
+        <p class="yr-draft" id="yr-draft" hidden>Preview. The words and markings on this page are drafts
+        and have not yet been checked.</p>
+
+        <section id="yr-screen" class="yr-screen" aria-live="off">
+          <noscript><p>The Rhythm Trainer for Young Readers needs JavaScript to run.</p></noscript>
+        </section>
+        <p class="yr-msg" id="yr-msg" role="status" aria-live="polite"></p>
+
+        <div class="yr-nav">
+          <button type="button" id="yr-back" class="site-button" hidden>Back</button>
+          <button type="button" id="yr-next" class="site-button primary" hidden>Next</button>
+          <button type="button" id="yr-home" class="site-button" hidden>All games</button>
+        </div>
+
+        <div class="yr-note">
+          <h2>For grown-ups</h2>
+          <p>Three short beat games for children ages 6 to 8, each about five minutes. The part of
+          a word that carries the beat (the stressed syllable) is shown slightly larger and bolder.
+          Capital letters are left for ordinary spelling. Every pattern can be heard, spoken as
+          “dum” (a beat) and “da” (no beat). Until Prosody Pup’s voice is added, please read each screen aloud with your child.</p>
+          <p>Nothing your child chooses is recorded or sent anywhere. For older readers, try the
+          <a href="../rhythm-trainer/">Rhythm Trainer</a>.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="site-footer-top">
+        <p class="site-footer-title"><strong>Prosody Trainer</strong> &mdash;
+        making the prosody of written language visible.</p>
+        <div class="site-footer-links" role="navigation" aria-label="Footer navigation">
+          <a href="../">Home</a>
+          <a href="../#tools">Tools</a>
+          <a href="../learn/">Learn</a>
+          <a href="../#science">Science</a>
+          <a href="../#research">Research</a>
+          <a href="../#about">About and contact</a>
+        </div>
+      </div>
+      <p class="site-footer-note">&copy; 2026 Jennifer Gross. Accessibility
+      feedback is welcome at <a href="mailto:grossj@gvsu.edu">grossj@gvsu.edu</a>. Visits are counted anonymously, without cookies.</p>
+    </footer>
+
+  </div>
+
+  <script src="../rhythm-audio.js"></script>
+  <script src="lessons.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var D = window.YOUNG_READERS;
+    var screenEl = document.getElementById('yr-screen');
+    var msgEl = document.getElementById('yr-msg');
+    var nextBtn = document.getElementById('yr-next');
+    var backBtn = document.getElementById('yr-back');
+    var homeBtn = document.getElementById('yr-home');
+    var progEl = document.getElementById('yr-progress');
+    if (!D || !screenEl) return;
+    document.getElementById('yr-draft').hidden = !D.draft;
+
+    var BPM = 100;   // a little slower than the Rhythm Reader default, for young children
+
+    /* ---- Notation: "{Twin}·kle, {twin}·kle" -> words of syllables ---- */
+    function parse(n) {
+      return n.trim().split(/\s+/).map(function (tok) {
+        var comma = /,$/.test(tok);
+        var body = tok.replace(/,$/, '');
+        var syls = body.split('·').map(function (s) {
+          var beat = /^\{.*\}$/.test(s);
+          return { text: s.replace(/[{}]/g, ''), beat: beat };
+        });
+        return { word: syls.map(function (s) { return s.text; }).join(''), syls: syls, comma: comma };
+      });
+    }
+    function plainOf(n) {
+      return parse(n).map(function (w) { return w.word + (w.comma ? ',' : ''); }).join(' ');
+    }
+    function beatFirst(n) { return parse(n)[0].syls[0].beat; }
+
+    /* The minimal document RhythmAudio.schedule() reads: words, syllables
+       with rhythmicStress, and phrases split at commas. */
+    function toDoc(n) {
+      var ws = parse(n), phrases = [], start = 0;
+      ws.forEach(function (w, i) {
+        if (w.comma || i === ws.length - 1) {
+          phrases.push({ span: [start, i], boundaryAfter: w.comma ? 'weak' : 'strong' });
+          start = i + 1;
+        }
+      });
+      return {
+        words: ws.map(function (w) {
+          return { word: w.word, syllables: w.syls.map(function (s) { return { text: s.text, rhythmicStress: s.beat ? 'S' : 'W' }; }) };
+        }),
+        phrases: phrases
+      };
+    }
+
+    /* Plain-language twin for screen readers, which cannot convey a size or
+       weight difference: "apple (big beat on ap)". */
+    function twin(n) {
+      var marks = [];
+      parse(n).forEach(function (w) {
+        w.syls.forEach(function (s) {
+          if (s.beat) marks.push(s.text.toLowerCase() === w.word.toLowerCase() ? w.word : s.text.toLowerCase() + ' in ' + w.word);
+        });
+      });
+      return plainOf(n) + ' (big beat on ' + marks.join(', ') + ')';
+    }
+
+    function marked(n) {
+      var ws = parse(n);
+      var el = document.createElement('span');
+      el.className = 'yr-marked' + (ws.length > 1 ? ' is-line' : '');
+      var shown = document.createElement('span');
+      shown.setAttribute('aria-hidden', 'true');
+      ws.forEach(function (w, wi) {
+        if (wi) shown.appendChild(document.createTextNode(' '));
+        var word = document.createElement('span');
+        word.className = 'yr-word-unit';
+        w.syls.forEach(function (s, si) {
+          var sp = document.createElement('span');
+          sp.className = 'yr-syl' + (s.beat ? ' yr-beat' : '');
+          sp.setAttribute('data-w', wi);
+          sp.setAttribute('data-s', si);
+          sp.textContent = s.text;
+          word.appendChild(sp);
+        });
+        if (w.comma) word.appendChild(document.createTextNode(','));
+        shown.appendChild(word);
+      });
+      var sr = document.createElement('span');
+      sr.className = 'visually-hidden';
+      sr.textContent = twin(n);
+      el.appendChild(shown);
+      el.appendChild(sr);
+      return el;
+    }
+
+    /* ---- Sound ---- */
+    var litRoot = null;
+    var beatPlayer = window.RhythmAudio ? window.RhythmAudio.player({
+      onSyllable: function (ev) {
+        if (!litRoot) return;
+        litRoot.querySelectorAll('.yr-syl.is-on').forEach(function (x) { x.classList.remove('is-on'); });
+        var sp = litRoot.querySelector('.yr-syl[data-w="' + ev.w + '"][data-s="' + ev.s + '"]');
+        if (sp) sp.classList.add('is-on');
+      },
+      onEnd: function () {
+        if (litRoot) litRoot.querySelectorAll('.yr-syl.is-on').forEach(function (x) { x.classList.remove('is-on'); });
+      }
+    }) : null;
+    var clipAudio = null;
+    function stopAll() {
+      if (beatPlayer) beatPlayer.stop();
+      if (clipAudio) { try { clipAudio.pause(); } catch (e) {} clipAudio = null; }
+    }
+    function playBeat(n, root) {
+      stopAll();
+      litRoot = root;
+      if (beatPlayer) beatPlayer.play(toDoc(n), { bpm: BPM });
+    }
+    function playClip(src) {
+      stopAll();
+      clipAudio = new Audio(src);
+      var p = clipAudio.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    /* "DUM-da" in the lesson text is shown with the same cue as the words:
+       "dum" in lower case, larger and bolder. No capitals as the cue. */
+    function esc(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function rich(t) { return esc(t).replace(/\bDUM\b/g, '<b class="yr-dum">dum</b>'); }
+
+    function button(label, aria, onClick, cls) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'yr-btn' + (cls ? ' ' + cls : '');
+      b.textContent = label;
+      if (aria) b.setAttribute('aria-label', aria);
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    /* A button for a recording that may not exist yet: shown only once the
+       file loads, so a missing narration file never leaves a dead button. */
+    function clipButton(src, label, aria) {
+      var b = button(label, aria, function () { playClip(src); });
+      b.hidden = true;
+      var probe = new Audio();
+      probe.preload = 'metadata';
+      probe.addEventListener('loadedmetadata', function () { b.hidden = false; });
+      probe.src = src;
+      b.setAttribute('data-src', src);
+      return b;
+    }
+
+    /* ---- State ---- */
+    var state = { s: -1, i: 0, tries: {}, solved: {} };
+
+    function session() { return D.sessions[state.s]; }
+    function screen() { return session().screens[state.i]; }
+    function scored(sess) { return sess.screens.filter(function (x) { return x.kind === 'pick' || x.kind === 'sort'; }); }
+    function firstTry(sess) {
+      return scored(sess).filter(function (x) { return state.solved[x.id] && state.tries[x.id] === 1; }).length;
+    }
+
+    function setMsg(text, kind) {
+      msgEl.textContent = text || '';
+      msgEl.className = 'yr-msg' + (kind ? ' is-' + kind : '');
+    }
+
+    function pupOrEmoji(sc) {
+      var frag = document.createDocumentFragment();
+      if (sc.pup) {
+        var img = document.createElement('img');
+        img.className = 'yr-pup';
+        img.src = D.images + sc.pup;
+        img.alt = sc.pupAlt || 'Prosody Pup';
+        frag.appendChild(img);
+      }
+      if (sc.emoji) {
+        var e = document.createElement('div');
+        e.className = 'yr-emoji';
+        e.setAttribute('aria-hidden', 'true');
+        e.textContent = sc.emoji;
+        frag.appendChild(e);
+      }
+      return frag;
+    }
+    function hearPup(sc) {
+      return clipButton('audio/pup/' + sc.id + '.mp3', '🐶 Hear Pup', 'Hear Prosody Pup read this');
+    }
+
+    /* One shared recording for each question type, said on every question of that type. */
+    function askButton(name) {
+      var row = document.createElement('div');
+      row.className = 'yr-row';
+      row.appendChild(clipButton('audio/pup/' + name + '.mp3', '🐶 Hear Pup', 'Hear Prosody Pup read the question'));
+      return row;
+    }
+
+    function renderHome() {
+      progEl.textContent = 'Three short beat games with Prosody Pup';
+      var img = document.createElement('img');
+      img.className = 'yr-pup';
+      img.src = D.images + 'pup-hi.webp';
+      img.alt = 'Prosody Pup says: Hi, my name is Prosody Pup.';
+      screenEl.appendChild(img);
+      var h = document.createElement('h2');
+      h.textContent = 'Pick a game';
+      screenEl.appendChild(h);
+      var cards = document.createElement('div');
+      cards.className = 'yr-cards';
+      D.sessions.forEach(function (sess, k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'yr-card';
+        b.setAttribute('data-session', sess.id);
+        var done = scored(sess).every(function (x) { return state.solved[x.id]; });
+        b.innerHTML = '<strong></strong><span></span>';
+        b.querySelector('strong').textContent = (k + 1) + '. ' + sess.title + (done ? ' ✓' : '');
+        b.querySelector('span').textContent = sess.pattern;
+        b.addEventListener('click', function () { state.s = k; state.i = 0; render(); });
+        cards.appendChild(b);
+      });
+      screenEl.appendChild(cards);
+    }
+
+    function renderTalk(sc) {
+      screenEl.appendChild(pupOrEmoji(sc));
+      var p = document.createElement('p');
+      p.innerHTML = rich(sc.text);
+      screenEl.appendChild(p);
+      var row = document.createElement('div');
+      row.className = 'yr-row';
+      row.appendChild(hearPup(sc));
+      screenEl.appendChild(row);
+      if (sc.demo) {
+        var m = marked(sc.demo);
+        var wrap = document.createElement('p');
+        wrap.appendChild(m);
+        screenEl.appendChild(wrap);
+        var r2 = document.createElement('div');
+        r2.className = 'yr-row';
+        r2.appendChild(button('▶ Hear the beat', 'Hear the beat: ' + twin(sc.demo), function () { playBeat(sc.demo, m); }));
+        if (sc.clip) r2.appendChild(clipButton(sc.clip.src, '▶ Hear it read', sc.clip.label));
+        screenEl.appendChild(r2);
+      } else if (sc.clip) {
+        var r3 = document.createElement('div');
+        r3.className = 'yr-row';
+        r3.appendChild(clipButton(sc.clip.src, '▶ Listen', sc.clip.label));
+        screenEl.appendChild(r3);
+      }
+    }
+
+    function attempt(sc, ok) {
+      if (state.solved[sc.id]) return;
+      state.tries[sc.id] = (state.tries[sc.id] || 0) + 1;
+      if (ok) state.solved[sc.id] = true;
+    }
+
+    var orders = {};
+    function order(sc) {
+      if (!orders[sc.id]) orders[sc.id] = Math.random() < 0.5 ? [0, 1] : [1, 0];
+      return orders[sc.id];
+    }
+
+    function renderPick(sc) {
+      screenEl.appendChild(pupOrEmoji({ emoji: sc.emoji }));
+      var h = document.createElement('h2');
+      h.textContent = 'Which one sounds right?';
+      screenEl.appendChild(h);
+      screenEl.appendChild(askButton('ask-pick'));
+      var sr = document.createElement('p');
+      sr.className = 'visually-hidden';
+      sr.textContent = 'The words: ' + plainOf(sc.options[0].n) + '.';
+      screenEl.appendChild(sr);
+      var box = document.createElement('div');
+      box.className = 'yr-options';
+      order(sc).forEach(function (k, pos) {
+        var opt = sc.options[k];
+        var row = document.createElement('div');
+        row.className = 'yr-option';
+        var m = marked(opt.n);
+        var choose = document.createElement('button');
+        choose.type = 'button';
+        choose.className = 'yr-choose';
+        choose.setAttribute('data-correct', opt.correct ? 'true' : 'false');
+        choose.setAttribute('aria-label', 'Choose ' + (pos ? 'second' : 'first') + ': ' + twin(opt.n));
+        choose.appendChild(m);
+        if (state.solved[sc.id] && opt.correct) choose.classList.add('is-right');
+        choose.addEventListener('click', function () {
+          if (state.solved[sc.id] || choose.classList.contains('is-wrong')) return;
+          attempt(sc, !!opt.correct);
+          if (opt.correct) {
+            choose.classList.add('is-right');
+            setMsg('Yes! That one sounds right.', 'right');
+            playBeat(opt.n, m);
+            nextBtn.textContent = 'Next';
+          } else {
+            choose.classList.add('is-wrong');
+            choose.setAttribute('aria-disabled', 'true');
+            setMsg('Not that one. Listen to both and try again.', 'wrong');
+          }
+        });
+        row.appendChild(choose);
+        row.appendChild(button('▶', 'Listen to the ' + (pos ? 'second' : 'first') + ' one', function () { playBeat(opt.n, m); }, 'yr-listen'));
+        box.appendChild(row);
+      });
+      screenEl.appendChild(box);
+    }
+
+    function renderSort(sc) {
+      screenEl.appendChild(pupOrEmoji({ emoji: sc.emoji }));
+      var h = document.createElement('h2');
+      h.textContent = 'Say it out loud. Where is the big beat?';
+      screenEl.appendChild(h);
+      screenEl.appendChild(askButton('ask-sort'));
+      var wordP = document.createElement('p');
+      var solvedView = function () {
+        wordP.innerHTML = '';
+        var m = marked(sc.n);
+        wordP.appendChild(m);
+        return m;
+      };
+      if (state.solved[sc.id]) solvedView();
+      else {
+        var plain = document.createElement('span');
+        plain.className = 'yr-plain';
+        plain.textContent = plainOf(sc.n);
+        wordP.appendChild(plain);
+      }
+      screenEl.appendChild(wordP);
+      var first = beatFirst(sc.n);
+      var bins = document.createElement('div');
+      bins.className = 'yr-bins';
+      [{ first: true, name: '<b class="yr-dum">dum</b>-da', gloss: 'big beat first', clip: '../audio/dum-da.mp3' },
+       { first: false, name: 'da-<b class="yr-dum">dum</b>', gloss: 'big beat last', clip: '../audio/da-dum.mp3' }].forEach(function (bin) {
+        var col = document.createElement('div');
+        col.className = 'yr-bin';
+        var choose = document.createElement('button');
+        choose.type = 'button';
+        choose.className = 'yr-choose';
+        choose.setAttribute('data-correct', bin.first === first ? 'true' : 'false');
+        choose.innerHTML = '<span class="yr-bin-name" aria-hidden="true">' + bin.name + '</span><span class="yr-bin-gloss">' + bin.gloss + '</span>';
+        choose.setAttribute('aria-label', bin.first ? 'DUM da, big beat first' : 'da DUM, big beat last');
+        if (state.solved[sc.id] && bin.first === first) choose.classList.add('is-right');
+        choose.addEventListener('click', function () {
+          if (state.solved[sc.id] || choose.classList.contains('is-wrong')) return;
+          var ok = bin.first === first;
+          attempt(sc, ok);
+          if (ok) {
+            choose.classList.add('is-right');
+            setMsg('Yes! ' + plainOf(sc.n) + ' has the big beat ' + (first ? 'first.' : 'last.'), 'right');
+            playBeat(sc.n, solvedView());
+            nextBtn.textContent = 'Next';
+          } else {
+            choose.classList.add('is-wrong');
+            choose.setAttribute('aria-disabled', 'true');
+            setMsg('Not quite. Say the word again, and listen for the big part.', 'wrong');
+          }
+        });
+        col.appendChild(choose);
+        col.appendChild(clipButton(bin.clip, '▶ Listen', bin.first ? 'Listen: DUM da' : 'Listen: da DUM'));
+        bins.appendChild(col);
+      });
+      screenEl.appendChild(bins);
+    }
+
+    function renderEnd(sc) {
+      var sess = session();
+      screenEl.appendChild(pupOrEmoji(sc));
+      var h = document.createElement('h2');
+      h.textContent = 'Great job!';
+      screenEl.appendChild(h);
+      var p = document.createElement('p');
+      p.innerHTML = rich(sc.text);
+      screenEl.appendChild(p);
+      var n = firstTry(sess), of = scored(sess).length;
+      var paws = document.createElement('p');
+      paws.className = 'yr-paws';
+      paws.setAttribute('aria-hidden', 'true');
+      paws.textContent = new Array(n + 1).join('🐾');
+      screenEl.appendChild(paws);
+      var t = document.createElement('p');
+      t.setAttribute('data-tally', String(n));
+      t.textContent = 'Right on the first try: ' + n + ' of ' + of + '.';
+      screenEl.appendChild(t);
+      var row = document.createElement('div');
+      row.className = 'yr-row';
+      row.appendChild(hearPup(sc));
+      screenEl.appendChild(row);
+    }
+
+    function render() {
+      stopAll();
+      setMsg('');
+      screenEl.innerHTML = '';
+      var home = state.s < 0;
+      if (home) {
+        renderHome();
+        nextBtn.hidden = backBtn.hidden = homeBtn.hidden = true;
+      } else {
+        var sess = session(), sc = screen();
+        progEl.textContent = 'Game ' + (state.s + 1) + ': ' + sess.title + ' • ' + (state.i + 1) + ' of ' + sess.screens.length;
+        if (sc.kind === 'talk') renderTalk(sc);
+        else if (sc.kind === 'pick') renderPick(sc);
+        else if (sc.kind === 'sort') renderSort(sc);
+        else if (sc.kind === 'end') renderEnd(sc);
+        var asks = sc.kind === 'pick' || sc.kind === 'sort';
+        var last = state.i === sess.screens.length - 1;
+        nextBtn.hidden = false;
+        nextBtn.textContent = last ? (state.s < D.sessions.length - 1 ? 'Next game' : 'All games')
+          : (asks && !state.solved[sc.id] ? 'Skip' : 'Next');
+        backBtn.hidden = state.i === 0;
+        homeBtn.hidden = false;
+      }
+      var h2 = screenEl.querySelector('h2');
+      var target = h2 || screenEl.querySelector('p');
+      if (target && state.s >= 0) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+      window.scrollTo(0, 0);
+    }
+
+    nextBtn.addEventListener('click', function () {
+      var sess = session();
+      if (state.i < sess.screens.length - 1) { state.i++; }
+      else if (state.s < D.sessions.length - 1) { state.s++; state.i = 0; }
+      else { state.s = -1; }
+      render();
+    });
+    backBtn.addEventListener('click', function () { if (state.i > 0) { state.i--; render(); } });
+    homeBtn.addEventListener('click', function () { state.s = -1; render(); });
+
+    render();
+    window.YoungReaders = { state: function () { return state; }, parse: parse, toDoc: toDoc, twin: twin, plainOf: plainOf,
+      firstTry: firstTry };
+  })();
+  </script>
+  <script data-goatcounter="https://prosodytrainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
