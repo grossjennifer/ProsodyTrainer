@@ -152,6 +152,8 @@
   .syl-arrow{display:flex;align-items:center;color:var(--line);font-size:1.4rem;font-weight:300}
   .syl-card{flex:1 1 150px;min-width:140px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
   .syl-text{font-family:var(--serif);font-size:1.9rem;line-height:1.1;margin:0 0 .55rem;color:var(--ink)}
+  .syl-stress{font-size:.85rem;color:var(--ink-soft);margin:-.3rem 0 .55rem}
+  .syl-stress.is-stressed{color:var(--ink);font-weight:650}
   .mini-row{display:flex;align-items:center;gap:.5rem;margin:.28rem 0}
   .mini-tag{font-size:.66rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:.14em .5em}
   .mini-tag.onset{color:var(--onset);background:var(--onset-soft)}
@@ -212,7 +214,7 @@
 
   <div class="science">
     <p><strong>Why the rime?</strong> English spelling&ndash;sound correspondences are inconsistent in both directions. One letter can represent different sounds &mdash; <em>c</em> represents /k/ in <em>cat</em> and /s/ in <em>city</em> &mdash; and one sound can have several spellings: /k/ appears as <em>c</em> in <em>cat</em>, <em>k</em> in <em>king</em>, <em>ck</em> in <em>back</em>, and <em>ch</em> in <em>school</em>. Vowel pronunciation is often more predictable when the whole rime is considered than when the vowel spelling is considered alone. Readers can use these larger patterns to pronounce unfamiliar words by analogy (Treiman, Mullennix, Bijeljac-Babic, &amp; Richmond-Welty, 1995; Ziegler &amp; Goswami, 2005).</p>
-    <p>For words of more than one syllable, the divisions shown follow an analysis that favors the largest permissible onset &mdash; the Maximum Onset Principle &mdash; while allowing a single consonant after a stressed short vowel to be <em>ambisyllabic</em>: it closes the first syllable and opens the second. The sound-based display shows the onset and rime units used in this analysis.</p>
+    <p>For words of more than one syllable, the divisions shown follow an analysis that favors the largest permissible onset &mdash; the Maximum Onset Principle &mdash; while allowing a single consonant between a stressed short vowel and an unstressed vowel to be <em>ambisyllabic</em>: it closes the first syllable and opens the second. The sound-based display shows the onset and rime units used in this analysis.</p>
   </div>
 
   <div class="science">
@@ -369,13 +371,20 @@
       var v=vi[s], nextV=(s+1<vi.length)?vi[s+1]:phones.length, between=phones.slice(v+1,nextV);
       if(s+1<vi.length){
         var stressed=stressOf(phones[v])>0, lax=!!LAX[bare(phones[v])];
-        var onsetLen=maxLegalOnset(between, stressed&&lax);
+        // A stressed short vowel keeps a following consonant in its rime (rab.bit,
+        // net.work) except before a vowel with PRIMARY stress, where the Maximum
+        // Onset Principle applies as usual (de.cide, not dec.ide). The consonant is
+        // also SHARED (ambisyllabic) only before an unstressed vowel.
+        var nextStress=stressOf(phones[nextV]), nextUnstressed=nextStress===0;
+        var onsetLen=maxLegalOnset(between, stressed&&lax&&nextStress!==1);
         codaLens.push(between.length-onsetLen);
-        // Ambisyllabicity (Kahn 1976): a single intervocalic consonant after a
-        // stressed lax vowel is kept as this syllable's coda AND shared as the
-        // next syllable's onset. This is the phonology behind the "rabbit rule"
-        // (rab.bit) — one sound closing the checked syllable and opening the next.
-        ambi.push(stressed && lax && between.length===1 && onsetLen===0);
+        // Ambisyllabicity (Kahn 1976): a single intervocalic consonant between a
+        // stressed lax vowel and an UNSTRESSED vowel is kept as this syllable's coda
+        // AND shared as the next syllable's onset. This is the phonology behind the
+        // "rabbit rule" (rab.bit) — one sound closing the checked syllable and
+        // opening the next. (Dec 14 2026: the unstressed condition added so the
+        // tool matches the page text.)
+        ambi.push(stressed && lax && between.length===1 && onsetLen===0 && nextUnstressed);
       } else { codaLens.push(between.length); ambi.push(false); }
     }
     var out=[], idx=0;
@@ -1308,7 +1317,10 @@ if (typeof module!=='undefined' && module.exports) module.exports = (typeof wind
         rm = '<span class="mini-sound rime">/'+esc(s.rimeIPA)+'/</span>';
       }
       return '<div class="syl-card">'+
-        '<div class="syl-text">'+stressMark(s)+esc(s.text||'')+'</div>'+
+        // With the visible Stressed/Unstressed label below, the screen-reader-only
+        // "stressed syllable:" prefix would be read twice, so keep only the mark.
+        '<div class="syl-text">'+(oov ? stressMark(s) : (s.stress===1 ? '<span class="acc" aria-hidden="true">\u02C8</span>' : ''))+esc(s.text||'')+'</div>'+
+        (oov ? '' : '<div class="syl-stress'+(s.stress===1?' is-stressed':'')+'">'+(s.stress===1?'Stressed':s.stress===2?'Secondary stress':'Unstressed')+'</div>')+
         '<div class="mini-row"><span class="mini-tag onset">Onset</span>'+on+'</div>'+
         '<div class="mini-row"><span class="mini-tag rime">Rime</span>'+rm+'</div>'+
         '</div>';
@@ -1323,7 +1335,7 @@ if (typeof module!=='undefined' && module.exports) module.exports = (typeof wind
       lead='<p class="note"><strong>'+n+' syllables.</strong> Each one has its own onset and rime &mdash; '+
         'onset and rime are parts of the <em>syllable</em>, not slots in the whole word '+
         '(Treiman, Fowler, Gross, Berch, &amp; Weatherston, 1995).</p>';
-      note='<p class="src-note">A single consonant after a stressed short vowel is marked <em>shared</em>: it closes one syllable and opens the next, as the /b/ does in <em>rabbit</em>. A written division such as <em>rab&middot;bit</em> is a reading aid; the two letters <em>bb</em> represent one consonant sound.</p>';
+      note='<p class="src-note">In the analysis used here, a single consonant between a stressed short vowel and an unstressed vowel is marked <em>shared</em>: it closes one syllable and opens the next, as the /b/ does in <em>rabbit</em>. It is pronounced once. A written division such as <em>rab&middot;bit</em> is a reading aid; the two letters <em>bb</em> represent one consonant sound.</p>';
     }
 
     result.innerHTML='<h3 class="wordline multi" tabindex="-1"><span class="vh">Reading of </span>'+wl+'</h3>'+lead+

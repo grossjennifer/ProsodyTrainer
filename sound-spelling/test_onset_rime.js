@@ -105,6 +105,17 @@ eq('singer spells as sing\u00B7er', singer.syllables.map(s => s.text).join('\u00
 eq('rabbit syllable 2 rime /\u0259t/ (schwa)', rabbit.syllables[1].rimeIPA, '\u0259t');
 eq('rabbit stress on first syllable', rabbit.syllables[0].stress, 1);
 eq('rabbit spells as rab\u00B7bit', rabbit.syllables.map(s => s.text).join('\u00B7'), 'rab\u00B7bit');
+// Dec 14 2026: ambisyllabicity needs an UNSTRESSED following vowel (the page text says
+// "between a stressed short vowel and an unstressed vowel"). Before a stressed or
+// secondary-stressed vowel, the consonant stays a coda and is not shared.
+eq('stressed lax + C + unstressed vowel: shared', (ORR.syllabify(['K','AE1','T','IY0'])[1].sharedOnset||[]).join(''), 'T');
+eq('stressed lax + C + stressed vowel: not shared', (ORR.syllabify(['K','AE1','T','UW1'])[1].sharedOnset||[]).join(''), '');
+eq('stressed lax + C + secondary-stressed vowel: not shared', (ORR.syllabify(['K','AE1','T','UW2'])[1].sharedOnset||[]).join(''), '');
+// ...and before a stressed vowel the consonant opens the next syllable (Maximum Onset), so no
+// syllable is left without its onset: decide is de.cide, not dec.ide.
+eq('stressed lax + C + primary-stressed vowel: C is the next onset', ORR.syllabify(['K','AE1','T','UW1'])[1].onset.join(''), 'T');
+eq('network stays net.work (secondary stress keeps the coda)', ORR.analyze('network').syllables[0].rimeIPA, '\u025Bt');
+eq('decide: second syllable has onset /s/', ORR.analyze('decide').syllables[1].onsetIPA, 's');
 
 const about = ORR.analyze('about');
 eq('about has 2 syllables', about.syllableCount, 2);
