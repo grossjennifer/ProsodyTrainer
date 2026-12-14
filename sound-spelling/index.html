@@ -200,6 +200,7 @@
       <button class="go" id="go" type="button">Show</button>
     </div>
     <div class="chips" id="chips"><span class="label">Or try:</span></div>
+    <p class="src-note">The examples show both consistency and variation: the <span style="color:var(--rime)">-ake</span> words share one pronunciation, whereas <span style="color:var(--rime)">-ove</span> and <span style="color:var(--rime)">-ead</span> have several. Pronunciations follow General American English. Words outside this demo&rsquo;s small pronunciation lexicon receive an estimate based on rime analogy and are marked accordingly.</p>
     <div class="result" id="result"></div>
   </div>
 
@@ -211,15 +212,17 @@
 
   <div class="science">
     <p><strong>Why the rime?</strong> English spelling&ndash;sound correspondences are inconsistent in both directions. One letter can represent different sounds &mdash; <em>c</em> represents /k/ in <em>cat</em> and /s/ in <em>city</em> &mdash; and one sound can have several spellings: /k/ appears as <em>c</em> in <em>cat</em>, <em>k</em> in <em>king</em>, <em>ck</em> in <em>back</em>, and <em>ch</em> in <em>school</em>. Vowel pronunciation is often more predictable when the whole rime is considered than when the vowel spelling is considered alone. Readers can use these larger patterns to pronounce unfamiliar words by analogy (Treiman, Mullennix, Bijeljac-Babic, &amp; Richmond-Welty, 1995; Ziegler &amp; Goswami, 2005).</p>
-    <p>Onsets and rimes belong to individual syllables. Each of the two syllables in <em>rabbit</em> has an onset and a rime, with /b/ shared in the analysis used here. Experiments using word games with multisyllabic stimuli support the role of syllable-level onset and rime units (Treiman, Fowler, Gross, Berch, &amp; Weatherston, 1995).</p>
-    <p>This prototype illustrates both consistency and variation: the <span style="color:var(--rime)">-ake</span> examples share one pronunciation, whereas <span style="color:var(--rime)">-ove</span> and <span style="color:var(--rime)">-ead</span> have several. Pronunciations follow General American English conventions. Words outside the demo&rsquo;s small pronunciation lexicon receive an estimate based on rime analogy and are marked accordingly.</p>
+    <p>For words of more than one syllable, the divisions shown follow an analysis that favors the largest permissible onset &mdash; the Maximum Onset Principle &mdash; while allowing a single consonant after a stressed short vowel to be <em>ambisyllabic</em>: it closes the first syllable and opens the second. The sound-based display shows the onset and rime units used in this analysis.</p>
   </div>
 
   <div class="science">
     <p><strong>The rime has internal structure, too.</strong> Its sounds differ in how tightly they cohere with the vowel. Sonorant consonants such as /r/, /l/, /m/, and /n/ tend to group more closely with a preceding vowel than obstruents such as /t/, /s/, and /p/. This grouping reflects differences in sonority &mdash; roughly, how vowel-like a sound is.</p>
-    <p>Children&rsquo;s invented spellings offer evidence of this structure. They sometimes omit vowel letters in words with syllabic consonants, writing <em>sr</em> for <em>sir</em> (Treiman, Berch, Tincoff, &amp; Weatherston, 1993). They may also omit a sonorant in a final consonant cluster, writing <em>pit</em> for the nonword /p&#618;lt/. The latter finding suggests that some children treat the sonorant as a property of the preceding vowel rather than as a separate phoneme (Treiman, Zukowski, &amp; Richmond-Welty, 1995).</p>
+    <p>Children&rsquo;s invented spellings offer evidence of this structure. They sometimes omit vowel letters in words such as <em>sir</em>, where the vowel and the /r/ sound like a single unit, writing <em>sr</em> (Treiman, Berch, Tincoff, &amp; Weatherston, 1993). They may also omit a sonorant in a final consonant cluster, writing <em>pit</em> for the made-up word <em>pilt</em> (/p&#618;lt/). The latter finding suggests that some children treat the sonorant as a property of the preceding vowel rather than as a separate phoneme (Treiman, Zukowski, &amp; Richmond-Welty, 1995).</p>
     <p>Skilled adult readers also show sensitivity to this structure in print. In a letter-detection task, they detected <em>t</em> faster in nonwords such as <em>vult</em> than in nonwords such as <em>vust</em>. This finding is consistent with /l/ grouping closely with the preceding vowel, leaving the final /t/ easier to isolate (Gross, Treiman, &amp; Inman, 2000). These results concern print processing in a laboratory task; they do not, by themselves, establish how reading or spelling should be taught.</p>
-    <p>Onsets differ in cohesion as well. An /s/ before a stop, as in <em>stop</em> or <em>spin</em>, reverses the usual rise in sonority toward the vowel. When people divide nonwords into syllables, they split /s/-initial clusters more often than clusters such as /pl/ or /tr/. Other experiments likewise find that word-initial /s/ clusters hold together less tightly than other initial clusters (Treiman, Gross, &amp; Cwikiel-Glavin, 1992; Fowler, Treiman, &amp; Gross, 1993). This distinctive behavior also occurs with /s/ + sonorant clusters, so sonority alone does not explain the full pattern.</p>
+  </div>
+
+  <div class="science">
+    <p><strong>Onsets differ in cohesion as well.</strong> An /s/ before a stop, as in <em>stop</em> or <em>spin</em>, reverses the usual rise in sonority toward the vowel. When people divide nonwords into syllables, they split /s/-initial clusters more often than clusters such as /pl/ or /tr/. Other experiments likewise find that word-initial /s/ clusters hold together less tightly than other initial clusters (Treiman, Gross, &amp; Cwikiel-Glavin, 1992; Fowler, Treiman, &amp; Gross, 1993). This distinctive behavior also occurs with /s/ + sonorant clusters, so sonority alone does not explain the full pattern.</p>
   </div>
 
   <details class="refs">
@@ -1234,7 +1237,7 @@ if (typeof module!=='undefined' && module.exports) module.exports = (typeof wind
   if (typeof document==='undefined') return;
   var ORR=window.ORR;
   var input=document.getElementById('word'), result=document.getElementById('result'), status=document.getElementById('status');
-  var EXAMPLES=['cat','night','shake','great','bread','flake','rabbit','about','computer','banana','elephant','remember','table','teacher'];
+  var EXAMPLES=['cat','night','shake','great','bread','flake','love','rabbit','about','computer','banana','elephant','remember','table','teacher'];
 
   function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   // IPA convention: the stress mark precedes the stressed syllable (ˈrab·bit)
@@ -1319,8 +1322,8 @@ if (typeof module!=='undefined' && module.exports) module.exports = (typeof wind
     } else {
       lead='<p class="note"><strong>'+n+' syllables.</strong> Each one has its own onset and rime &mdash; '+
         'onset and rime are parts of the <em>syllable</em>, not slots in the whole word '+
-        '(Treiman, Fowler, Gross, Berch &amp; Weatherston, 1995).</p>';
-      note='<p class="src-note">The syllable divisions shown here follow an analysis that favors the largest permissible onset &mdash; the Maximum Onset Principle &mdash; while allowing a single consonant after a stressed short vowel to be <em>ambisyllabic</em>: it closes the first syllable and opens the second. In <em>rabbit</em>, for example, the single /b/ is therefore marked <em>shared</em>. The written division <em>rab&middot;bit</em> is a reading aid; the two letters <em>bb</em> represent one consonant sound. The sound-based display shows the onset and rime units used in this analysis.</p>';
+        '(Treiman, Fowler, Gross, Berch, &amp; Weatherston, 1995).</p>';
+      note='<p class="src-note">A single consonant after a stressed short vowel is marked <em>shared</em>: it closes one syllable and opens the next, as the /b/ does in <em>rabbit</em>. A written division such as <em>rab&middot;bit</em> is a reading aid; the two letters <em>bb</em> represent one consonant sound.</p>';
     }
 
     result.innerHTML='<h3 class="wordline multi" tabindex="-1"><span class="vh">Reading of </span>'+wl+'</h3>'+lead+
