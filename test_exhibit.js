@@ -99,7 +99,8 @@ check("Investigate and Teach no longer promise material that does not exist", (f
 })());
 check("Sound & Spelling tool linked", html.includes('href="sound-spelling/"'));
 check("reading-science references present", html.includes("Treiman") && html.includes("Hanna"));
-check("one tool marked in development (Prosody Pup shipped as the Rhythm Trainer)", (html.match(/In development/g) || []).length === 1);
+check("two tools marked in development (Intonation Game, Sniff Out the Sound)", (html.match(/In development/g) || []).length === 2);
+check("Sniff Out the Sound card links to the games", html.includes('<a class="site-card site-card-upcoming" href="sniff-out-the-sound/">'));
 check("Rhythm Trainer card links to the trainer", html.includes('<a class="site-card site-pup" href="rhythm-trainer/">'));
 check("three selected publications", (html.match(/class="site-publication"/g) || []).length === 3);
 check("2026 publication included", html.includes("Training with orthographic stress and rhythm markers"));

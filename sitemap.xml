@@ -43,6 +43,13 @@
   </url>
 
   <url>
+    <loc>https://prosodytrainer.com/sniff-out-the-sound/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
     <loc>https://prosodytrainer.com/learn/</loc>
     <lastmod>2026-09-12</lastmod>
     <changefreq>monthly</changefreq>

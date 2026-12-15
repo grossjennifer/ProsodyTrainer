@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sniff Out the Sound (In development) | Prosody Trainer</title>
+  <!-- IN DEVELOPMENT (Dec 15 2026): public, searchable and linked from the homepage,
+       labelled "In development" in the title, the description and on the page until
+       Prof. Gross has approved every item in items.js -->
+  <meta name="description" content="In development: two listening games with Luna the Prosody Pup for children ages 6 to 8. Four words appear and one does not belong: find the word that does not rhyme, or the word with a different beat. Nothing your child chooses is recorded.">
+  <link rel="canonical" href="https://prosodytrainer.com/sniff-out-the-sound/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#FAF6EF">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../site.css">
+  <style>
+    .sn-wrap { max-width: 50rem; margin: 0 auto; padding: 1rem 0 3rem; }
+    .sn-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); gap: 1rem 1.5rem; align-items: center; margin-top: 1.2rem; }
+    .sn-hero h1 { margin: 0; font-family: var(--sans); font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.1; }
+    .sn-hero p { margin: .6rem 0 0; font-size: 1.2rem; }
+    .sn-luna { width: 100%; height: auto; }
+    @media (max-width: 38rem) { .sn-hero { grid-template-columns: minmax(0, 1fr); } .sn-luna { max-width: 16rem; justify-self: center; order: -1; } }
+
+    /* The stress cue for young readers: ordinary spelling, with the beat
+       syllable larger and bolder, never capitals (as on /young-readers/). */
+    .sn-beat { font-weight: 800; font-size: 1.3em; }
+
+    .sn-draft { background: #FFFFE5; border: 1px solid #D9D6A1; border-radius: 6px; padding: .8rem 1rem; font-size: 1rem; margin: 1.2rem 0; }
+    .sn-pick { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.2rem 0 .4rem; }
+    .sn-btn { font: inherit; font-size: 1.2rem; font-weight: 650; min-height: 3rem; padding: .5rem 1.3rem;
+      border: 2px solid var(--boundary); border-radius: 14px; background: #fff; color: var(--ink); cursor: pointer; }
+    .sn-btn:hover, .sn-btn:focus-visible { border-color: var(--glow); box-shadow: 0 0 0 4px var(--glow-halo); outline: none; }
+    .sn-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .sn-btn[hidden] { display: none; }
+    .sn-opts { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; color: var(--ink-soft); font-size: 1rem; }
+    .sn-opts label { display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; }
+    .sn-opts label[hidden] { display: none; }
+    .sn-opts input { width: 1.3rem; height: 1.3rem; accent-color: var(--glow-deep); }
+    .sn-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; margin-top: 1.4rem; }
+    .sn-ask { font-family: var(--sans); font-size: 1.6rem; font-weight: 700; margin: 0; }
+    .sn-prog { color: var(--ink-soft); font-size: 1rem; margin: 0; }
+    .sn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .sn-card { position: relative; display: flex; min-height: 8rem; border: 3px solid var(--boundary); border-radius: 18px; background: #fff; }
+    .sn-word { flex: 1; font-family: var(--sans); font-size: clamp(1.9rem, 6vw, 2.6rem); color: var(--ink); background: none; border: 0; border-radius: 15px; padding: 1rem .5rem; cursor: pointer; }
+    .sn-word:hover, .sn-word:focus-visible { background: #FBF3E4; outline: none; box-shadow: 0 0 0 4px var(--glow-halo); }
+    .sn-say { position: absolute; top: .4rem; right: .4rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+    .sn-say:focus-visible { outline: 3px solid var(--glow-deep); outline-offset: 2px; }
+    .sn-say[hidden] { display: none; }
+    .sn-card.is-odd { border-color: #14652A; background: #EAF6EC; }
+    .sn-card.is-odd .sn-word { background: none; }
+    .sn-card.is-wrong { border-color: #A51D21; border-style: dashed; }
+    .sn-msg { font-size: 1.35rem; font-weight: 700; min-height: 2.2rem; margin: .2rem 0 .8rem; }
+    .sn-msg.is-right { color: #14652A; }
+    .sn-msg.is-wrong { color: #A51D21; }
+    .sn-row { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .sn-end { text-align: center; padding: 1.5rem 0; }
+    .sn-end[hidden], .sn-play[hidden] { display: none; }
+    .sn-score { font-family: var(--sans); font-size: 3rem; font-weight: 700; margin: 0; }
+    .sn-note { color: var(--ink-soft); font-size: 1rem; margin-top: 2.5rem; }
+    .sn-note h2 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+    .sn-ref { padding-left: 1.5em; text-indent: -1.5em; }
+    @media (max-width: 38rem) { .sn-word { padding: 2.6rem .4rem .9rem; } }
+    @media (max-width: 26rem) { .sn-grid { gap: .6rem; } .sn-card { min-height: 6.5rem; } }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+
+    <header>
+      <nav aria-label="Site navigation">
+        <a class="brand-link" href="../">Prosody Trainer<span class="dot">&#9679;</span></a>
+        <div class="site-nav-links">
+          <a href="../#tools">Tools</a>
+          <a href="../learn/">Learn</a>
+          <a href="../#science">Science</a>
+          <a href="../#research">Research</a>
+          <a href="../#about">About and contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="sn-wrap">
+        <div class="sn-hero">
+          <div>
+            <h1><span class="sn-beat">sniff</span> out the <span class="sn-beat">sound</span></h1>
+            <p>Four words, and one does not belong. Help Luna sniff out the word that sounds different.</p>
+          </div>
+          <img class="sn-luna" src="luna-sniffing.webp" width="720" height="468" alt="Cartoon of Luna, a husky puppy, sniffing at a sound wave">
+        </div>
+
+        <p class="sn-draft" id="sn-draft"><strong>In development.</strong> The word lists are still being
+        checked. For now the words are spoken by your device&rsquo;s computer voice; recorded words will replace it.</p>
+
+        <div class="sn-pick" role="group" aria-label="Choose a game">
+          <button type="button" class="sn-btn" id="sn-g-rhyme" aria-pressed="true">Rhyme</button>
+          <button type="button" class="sn-btn" id="sn-g-beat" aria-pressed="false">Beat</button>
+        </div>
+        <div class="sn-opts">
+          <label><input type="checkbox" id="sn-hear"> Hear the words before answering</label>
+          <label id="sn-l2-wrap" hidden><input type="checkbox" id="sn-l2"> Include three-syllable words</label>
+        </div>
+
+        <section class="sn-play" id="sn-play" aria-label="Game">
+          <div class="sn-bar">
+            <h2 class="sn-ask" id="sn-ask"></h2>
+            <p class="sn-prog" id="sn-prog"></p>
+          </div>
+          <div class="sn-grid" id="sn-grid"></div>
+          <p class="sn-msg" id="sn-msg" role="status" aria-live="polite"></p>
+          <div class="sn-row">
+            <button type="button" class="sn-btn" id="sn-hear-all">Hear all four</button>
+            <button type="button" class="sn-btn" id="sn-next" hidden>Next</button>
+          </div>
+        </section>
+
+        <section class="sn-end" id="sn-end" hidden aria-live="polite">
+          <p class="sn-score" id="sn-score"></p>
+          <p id="sn-score-msg"></p>
+          <button type="button" class="sn-btn" id="sn-again">Play again with new words</button>
+        </section>
+
+        <div class="sn-note">
+          <h2>For grown-ups</h2>
+          <p>Two short listening games for children ages 6 to 8. In <strong>Rhyme</strong>, three words rhyme and
+          one does not, and the spelling will not give the answer away: <i>have</i> looks like <i>gave</i> and
+          <i>save</i>, but it does not rhyme with them. In <strong>Beat</strong>, three words share a beat pattern
+          and one does not. After your child answers, the part of each word that carries the beat (the stressed
+          syllable) is shown larger and bolder, and all four words are read aloud.</p>
+          <p>Words that rhyme or are stressed differently in different regions, such as <i>pen</i> and <i>pin</i>
+          or <i>police</i>, have been left out on purpose. Nothing your child chooses is recorded or sent anywhere.</p>
+
+          <h2>Acknowledgements</h2>
+          <p>These games are based on the sound categorization (&ldquo;odd word out&rdquo;) task developed by
+          Lynette Bradley and Peter Bryant. In their studies, children who were better at hearing which word does
+          not share a sound with the others became better readers and spellers, and practice sorting words by
+          sound, especially when it was linked to letters, improved reading. The Beat game uses their format for
+          word stress. This is our extension, not part of their original studies.</p>
+          <p class="sn-ref">Bradley, L., &amp; Bryant, P. E. (1978). Difficulties in auditory organisation as a
+          possible cause of reading backwardness. <i>Nature, 271</i>(5647), 746&ndash;747.
+          <a href="https://doi.org/10.1038/271746a0">https://doi.org/10.1038/271746a0</a></p>
+          <p class="sn-ref">Bradley, L., &amp; Bryant, P. E. (1983). Categorizing sounds and learning to
+          read&mdash;a causal connection. <i>Nature, 301</i>(5899), 419&ndash;421.
+          <a href="https://doi.org/10.1038/301419a0">https://doi.org/10.1038/301419a0</a></p>
+          <p>Illustration of Luna, one of the Prosody Pups, made with ChatGPT (OpenAI) from photographs by
+          Jennifer Gross.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="site-footer-top">
+        <p class="site-footer-title"><strong>Prosody Trainer</strong> &mdash;
+        making the prosody of written language visible.</p>
+        <div class="site-footer-links" role="navigation" aria-label="Footer navigation">
+          <a href="../">Home</a>
+          <a href="../#tools">Tools</a>
+          <a href="../learn/">Learn</a>
+          <a href="../#science">Science</a>
+          <a href="../#research">Research</a>
+          <a href="../#about">About and contact</a>
+        </div>
+      </div>
+      <p class="site-footer-note">&copy; 2026 Jennifer Gross. Accessibility
+      feedback is welcome at <a href="mailto:grossj@gvsu.edu">grossj@gvsu.edu</a>. Visits are counted anonymously, without cookies.</p>
+    </footer>
+
+  </div>
+
+  <script src="items.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var I = window.SNIFF_ITEMS;
+    var $ = function (id) { return document.getElementById(id); };
+    var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    var take = function (a, n) { return shuffle(a).slice(0, n); };
+    var PROPER = new Set(I.proper);
+    var cap = function (w, s) { return PROPER.has(w) ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+    var isBeat = function (p) { return p === p.toUpperCase() && /[A-Z]/.test(p); };
+    // A word as children see it before answering: ordinary spelling, no cue.
+    var plain = function (w) { return cap(w, w.replace(/-/g, '').toLowerCase()); };
+    // After answering: the beat syllable larger and bolder, never capitals.
+    var cued = function (w) {
+      return w.split('-').map(function (p, i) {
+        var t = i === 0 ? cap(w, p.toLowerCase()) : p.toLowerCase();
+        return isBeat(p) ? '<span class="sn-beat">' + t + '</span>' : t;
+      }).join('');
+    };
+
+    var game = 'rhyme', round = [], idx = 0, score = 0, answered = false;
+
+    // Rhyme: 2 warm-ups (C1-C8), then 5 from A and 3 from B, shuffled.
+    // Beat: 5 + 5 from the two directions; with three-syllable words, 3 + 3 + all 4 of T.
+    function build() {
+      if (game === 'rhyme') return take(I.rhyme.C.slice(0, 8), 2).concat(shuffle(take(I.rhyme.A, 5).concat(take(I.rhyme.B, 3))));
+      if ($('sn-l2').checked) return shuffle(take(I.beat.SW, 3).concat(take(I.beat.WS, 3), I.beat.T));
+      return shuffle(take(I.beat.SW, 5).concat(take(I.beat.WS, 5)));
+    }
+
+    // Speech: the device's voice until recordings are added.
+    var voice = null;
+    function pickVoice() {
+      try { var v = speechSynthesis.getVoices(); voice = v.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] || v.filter(function (x) { return /^en/i.test(x.lang); })[0] || null; } catch (e) {}
+    }
+    try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+    function say(list) {
+      try {
+        speechSynthesis.cancel();
+        list.forEach(function (t) { var u = new SpeechSynthesisUtterance(t); u.rate = 0.8; if (voice) u.voice = voice; speechSynthesis.speak(u); });
+      } catch (e) {}
+    }
+    var cards = function () { return Array.prototype.slice.call($('sn-grid').children); };
+    var hearOK = function () { return answered || $('sn-hear').checked; };
+    var SPEAKER = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
+    function progress() { $('sn-prog').textContent = 'Word set ' + (idx + 1) + ' of ' + round.length + ' · Score ' + score; }
+
+    function show() {
+      answered = false;
+      var set = round[idx];
+      $('sn-ask').textContent = game === 'rhyme' ? 'Which word does not rhyme?' : 'Which word has a different beat?';
+      progress();
+      $('sn-grid').dataset.odd = set[3];
+      $('sn-grid').innerHTML = shuffle(set).map(function (w) {
+        return '<div class="sn-card" data-w="' + w + '"><button type="button" class="sn-word">' + plain(w) + '</button>' +
+          '<button type="button" class="sn-say" aria-label="Hear ' + plain(w) + '"' + (hearOK() ? '' : ' hidden') + '>' + SPEAKER + '</button></div>';
+      }).join('');
+      $('sn-hear-all').hidden = !hearOK();
+      $('sn-msg').textContent = ''; $('sn-msg').className = 'sn-msg';
+      $('sn-next').hidden = true;
+      if (idx > 0) cards()[0].querySelector('.sn-word').focus();
+    }
+
+    function choose(btn) {
+      if (answered) return;
+      answered = true;
+      var card = btn.closest('.sn-card'), odd = $('sn-grid').dataset.odd, right = card.dataset.w === odd;
+      if (right) score++;
+      cards().forEach(function (c) {
+        if (c.dataset.w === odd) c.classList.add('is-odd');
+        if (game === 'beat') c.querySelector('.sn-word').innerHTML = cued(c.dataset.w);
+        c.querySelector('.sn-say').hidden = false;
+      });
+      if (!right) card.classList.add('is-wrong');
+      var o = '“' + plain(odd) + '”', what = game === 'rhyme' ? 'does not rhyme' : 'has a different beat';
+      $('sn-msg').className = 'sn-msg ' + (right ? 'is-right' : 'is-wrong');
+      $('sn-msg').textContent = right ? 'Good sniffing! ' + o + ' ' + what + '.' : 'Not this time. ' + o + ' is the word that ' + what + '. Listen.';
+      $('sn-hear-all').hidden = false;
+      $('sn-next').hidden = false;
+      progress();
+      say(cards().map(function (c) { return plain(c.dataset.w); }));
+      $('sn-next').focus();
+    }
+
+    function finish() {
+      $('sn-play').hidden = true; $('sn-end').hidden = false;
+      $('sn-score').textContent = score + ' of ' + round.length;
+      $('sn-score-msg').textContent = score >= round.length - 1 ? 'Super sniffing!' : score >= round.length / 2 ? 'Nice work. Try another round?' : 'That was a tricky set. Want to try again?';
+      $('sn-again').focus();
+    }
+
+    function start() {
+      round = build(); idx = 0; score = 0;
+      $('sn-end').hidden = true; $('sn-play').hidden = false;
+      show();
+    }
+
+    function setGame(g) {
+      game = g;
+      $('sn-g-rhyme').setAttribute('aria-pressed', String(g === 'rhyme'));
+      $('sn-g-beat').setAttribute('aria-pressed', String(g === 'beat'));
+      $('sn-l2-wrap').hidden = g !== 'beat';
+      $('sn-hear').checked = g === 'beat';   // Rhyme: print first; Beat: hear first
+      start();
+    }
+
+    $('sn-grid').addEventListener('click', function (e) {
+      var s = e.target.closest('.sn-say'), w = e.target.closest('.sn-word');
+      if (s) { say([plain(s.closest('.sn-card').dataset.w)]); return; }
+      if (w) choose(w);
+    });
+    $('sn-hear-all').addEventListener('click', function () { say(cards().map(function (c) { return plain(c.dataset.w); })); });
+    $('sn-next').addEventListener('click', function () { idx++; if (idx < round.length) show(); else finish(); });
+    $('sn-again').addEventListener('click', start);
+    $('sn-g-rhyme').addEventListener('click', function () { setGame('rhyme'); });
+    $('sn-g-beat').addEventListener('click', function () { setGame('beat'); });
+    $('sn-hear').addEventListener('change', function () {
+      if (answered) return;
+      $('sn-hear-all').hidden = !hearOK();
+      cards().forEach(function (c) { c.querySelector('.sn-say').hidden = !hearOK(); });
+    });
+    $('sn-l2').addEventListener('change', start);
+
+    window.SNIFF = { build: build, plain: plain, cued: cued, setGame: setGame };   // for the test suite
+    setGame('rhyme');
+  })();
+  </script>
+  <script data-goatcounter="https://prosodytrainer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -17,3 +17,7 @@ Quoted literary works and third-party texts keep their own copyright and
 terms; neither license above grants rights in them. This includes, for
 example, lines from Dr. Seuss and other copyrighted poems, and any
 published study materials whose copyright is held by a publisher.
+
+The illustration of Luna in `sniff-out-the-sound/luna-sniffing.webp` was
+made with ChatGPT (OpenAI) from photographs by Jennifer Gross. It is not
+offered under CC BY 4.0 or the Apache License; please ask before reusing it.
