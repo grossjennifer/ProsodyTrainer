@@ -212,7 +212,7 @@
 
     var game = 'rhyme', round = [], idx = 0, score = 0, answered = false;
 
-    // Rhyme: 2 warm-ups (C1-C8), then 5 from A and 3 from B, shuffled.
+    // Rhyme: 2 warm-ups (C), then 5 from A and 3 from B, shuffled.
     // Beat: 5 + 5 from the two directions; with three-syllable words, 3 + 3 + all 4 of T;
     // long words, 6 from L + all 4 of T.
     // No word appears twice in a round (so good/food, said/paid and four/door
@@ -231,7 +231,7 @@
     function tryBuild() {
       var used = new Set();
       if (game === 'rhyme') {
-        var warm = pick(I.rhyme.C.slice(0, 8), 2, used);
+        var warm = pick(I.rhyme.C, 2, used);
         return { want: 10, sets: warm.concat(shuffle(pick(I.rhyme.A, 5, used).concat(pick(I.rhyme.B, 3, used)))) };
       }
       var level = $('sn-level').value;

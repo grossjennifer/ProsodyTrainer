@@ -4,7 +4,7 @@
  *
  * rhyme.A: the odd word is spelled like the rhyming words (have / gave)
  * rhyme.B: the rhyming words are spelled differently from each other
- * rhyme.C: spelling and sound agree; C1-C8 are warm-ups, C9-C12 near misses
+ * rhyme.C: warm-ups; spelling and sound agree
  * Rhyme words: a hyphen marks where the last syllable starts in a longer word
  * (a-bove), so the feedback can bold the rhyming part (ove); it is not shown.
  * beat.SW: three STRONG-weak words, odd word weak-STRONG
@@ -37,7 +37,7 @@ window.SNIFF_ITEMS = {
 rhyme: {
  A:[["gave","save","cave","have"],["come","some","hum","home"],["food","mood","rude","good"],["paid","maid","made","said"],["lost","cost","frost","most"],["go","so","no","do"],["love","glove","a-bove","move"],["bear","pear","wear","hear"],["cow","how","now","low"],["snow","grow","show","now"],["head","bread","red","bead"],["cut","nut","hut","put"],["rose","nose","hose","lose"],["car","star","far","war"],["eat","seat","beat","great"],["touch","much","such","couch"],["pull","full","bull","dull"],["bone","cone","phone","gone"],["warm","storm","swarm","farm"],["four","pour","door","hour"]],
  B:[["blue","shoe","two","toe"],["rough","stuff","cuff","cough"],["said","bed","red","paid"],["one","sun","done","bone"],["bird","word","heard","beard"],["break","lake","steak","speak"],["chew","flew","through","though"],["go","toe","snow","cow"],["me","tea","key","hey"],["hair","bear","where","here"],["door","more","four","sour"],["wood","could","good","food"]],
- C:[["cat","hat","bat","bed"],["pig","wig","dig","sun"],["cake","lake","rake","bike"],["ring","sing","king","bell"],["fish","dish","wish","duck"],["moon","spoon","soon","star"],["hen","ten","pen","cup"],["bee","tree","knee","boat"],["cat","hat","mat","cap"],["bug","rug","mug","bus"],["cake","lake","rake","cape"],["pig","wig","dig","pin"]]
+ C:[["cat","hat","bat","bed"],["pig","wig","dig","sun"],["cake","lake","rake","bike"],["ring","sing","king","bell"],["fish","dish","wish","duck"],["moon","spoon","soon","star"],["hen","ten","pen","cup"],["bee","tree","knee","boat"]]
 },
 beat: {
  SW:[["TI-ger","MON-key","RAB-bit","gi-RAFFE"],["TRUM-pet","BAN-jo","CEL-lo","ka-ZOO"],["TRAC-tor","WAG-on","SCOOT-er","ca-NOE"],["YEL-low","PUR-ple","SIL-ver","ma-ROON"],["HUN-gry","THIRST-y","SLEEP-ing","a-WAKE"],["MORN-ing","EVE-ning","BED-time","to-NIGHT"],["PUP-pet","MAR-ble","TED-dy","bal-LOON"],["WHIS-per","GIG-gle","MUM-ble","re-PEAT"],["HUR-ry","WAN-der","FOL-low","es-CAPE"],["MOV-ie","STOR-y","PIC-ture","car-TOON"]],
