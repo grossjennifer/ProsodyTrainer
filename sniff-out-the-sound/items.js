@@ -33,7 +33,7 @@ rhyme: {
  C:[["cat","hat","bat","bed"],["pig","wig","dig","sun"],["cake","lake","rake","bike"],["ring","sing","king","bell"],["fish","dish","wish","duck"],["moon","spoon","soon","star"],["hen","ten","pen","cup"],["bee","tree","knee","boat"],["cat","hat","mat","cap"],["bug","rug","mug","bus"],["cake","lake","rake","cape"],["pig","wig","dig","pin"]]
 },
 beat: {
- SW:[["TI-ger","MON-key","RAB-bit","gi-RAFFE"],["TRUM-pet","BAN-jo","CEL-lo","ka-ZOO"],["TRAC-tor","WAG-on","SCOOT-er","ca-NOE"],["YEL-low","PUR-ple","SIL-ver","ma-ROON"],["HUN-gry","THIR-sty","SLEE-py","a-WAKE"],["MOR-ning","EVE-ning","BED-time","to-NIGHT"],["PUP-pet","MAR-ble","TED-dy","bal-LOON"],["WHIS-per","GIG-gle","MUM-ble","re-PEAT"],["HUR-ry","WAN-der","FOL-low","es-CAPE"],["MOV-ie","STO-ry","PIC-ture","car-TOON"]],
+ SW:[["TI-ger","MON-key","RAB-bit","gi-RAFFE"],["TRUM-pet","BAN-jo","CEL-lo","ka-ZOO"],["TRAC-tor","WAG-on","SCOOT-er","ca-NOE"],["YEL-low","PUR-ple","SIL-ver","ma-ROON"],["HUN-gry","THIRST-y","SLEEP-y","a-WAKE"],["MORN-ing","EVE-ning","BED-time","to-NIGHT"],["PUP-pet","MAR-ble","TED-dy","bal-LOON"],["WHIS-per","GIG-gle","MUM-ble","re-PEAT"],["HUR-ry","WAN-der","FOL-low","es-CAPE"],["MOV-ie","STO-ry","PIC-ture","car-TOON"]],
  WS:[["for-GET","be-GIN","re-TURN","LIS-ten"],["pre-TEND","ex-PLORE","in-VENT","DOO-dle"],["a-WAY","a-SLEEP","a-LONE","AL-ways"],["to-DAY","a-GO","be-FORE","LA-ter"],["be-HIND","be-LOW","a-BOVE","UN-der"],["a-ROUND","be-SIDE","a-CROSS","O-ver"],["sur-PRISE","pa-RADE","de-LIGHT","PAR-ty"],["e-NOUGH","be-CAUSE","un-TIL","MAY-be"]],
  T:[["EL-e-phant","OC-to-pus","CROC-o-dile","go-RIL-la"],["ba-NAN-a","po-TA-to","to-MA-to","BROC-co-li"],["BI-cy-cle","CAM-er-a","FAM-i-ly","to-MOR-row"],["to-GETH-er","re-MEM-ber","an-OTH-er","BEAU-ti-ful"]]
 },
