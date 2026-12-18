@@ -1,5 +1,5 @@
-/* Sniff Out the Sound: item pools (IN DEVELOPMENT: every item still needs
- * Prof. Gross's approval). The odd word is always the LAST of the four; the
+/* Sniff Out the Sound: item pools (every item approved by Prof. Gross,
+ * Dec 18 2026). The odd word is always the LAST of the four; the
  * page shuffles the display order.
  *
  * rhyme.A: the odd word is spelled like the rhyming words (have / gave)
@@ -11,7 +11,7 @@
  * beat.WS: three weak-STRONG words, odd word STRONG-weak
  * beat.T:  three-syllable words (optional level)
  * beat.L:  four-syllable words: three share where the beat falls, the odd word
- *          has it elsewhere (Long words level; DRAFT, needs Prof. Gross's approval)
+ *          has it elsewhere (Long words level)
  * Beat words: syllables joined by "-", the stressed syllable in capitals.
  * Capitals are notation only; the page shows the beat syllable larger and
  * bolder, in lower case. Words chosen to avoid regional differences in
