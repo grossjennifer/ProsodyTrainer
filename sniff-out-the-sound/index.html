@@ -174,7 +174,6 @@
     var I = window.SNIFF_ITEMS;
     var $ = function (id) { return document.getElementById(id); };
     var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-    var take = function (a, n) { return shuffle(a).slice(0, n); };
     var PROPER = new Set(I.proper);
     var cap = function (w, s) { return PROPER.has(w) ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
     var isBeat = function (p) { return p === p.toUpperCase() && /[A-Z]/.test(p); };
@@ -192,10 +191,35 @@
 
     // Rhyme: 2 warm-ups (C1-C8), then 5 from A and 3 from B, shuffled.
     // Beat: 5 + 5 from the two directions; with three-syllable words, 3 + 3 + all 4 of T.
+    // No word appears twice in a round (so good/food, said/paid and four/door
+    // sets that mirror each other never meet). Sets are taken at random,
+    // skipping any set that shares a word with one already taken.
+    var key = function (w) { return w.replace(/-/g, '').toLowerCase(); };
+    function pick(pool, n, used) {
+      var out = [];
+      shuffle(pool).forEach(function (set) {
+        if (out.length < n && set.every(function (w) { return !used.has(key(w)); })) {
+          out.push(set); set.forEach(function (w) { used.add(key(w)); });
+        }
+      });
+      return out;
+    }
+    function tryBuild() {
+      var used = new Set();
+      if (game === 'rhyme') {
+        var warm = pick(I.rhyme.C.slice(0, 8), 2, used);
+        return { want: 10, sets: warm.concat(shuffle(pick(I.rhyme.A, 5, used).concat(pick(I.rhyme.B, 3, used)))) };
+      }
+      if ($('sn-l2').checked) {
+        var t = pick(I.beat.T, I.beat.T.length, used);
+        return { want: 6 + I.beat.T.length, sets: shuffle(pick(I.beat.SW, 3, used).concat(pick(I.beat.WS, 3, used), t)) };
+      }
+      return { want: 10, sets: shuffle(pick(I.beat.SW, 5, used).concat(pick(I.beat.WS, 5, used))) };
+    }
     function build() {
-      if (game === 'rhyme') return take(I.rhyme.C.slice(0, 8), 2).concat(shuffle(take(I.rhyme.A, 5).concat(take(I.rhyme.B, 3))));
-      if ($('sn-l2').checked) return shuffle(take(I.beat.SW, 3).concat(take(I.beat.WS, 3), I.beat.T));
-      return shuffle(take(I.beat.SW, 5).concat(take(I.beat.WS, 5)));
+      var r;
+      for (var tries = 0; tries < 50; tries++) { r = tryBuild(); if (r.sets.length === r.want) break; }
+      return r.sets;
     }
 
     // Speech: the device's voice until recordings are added.

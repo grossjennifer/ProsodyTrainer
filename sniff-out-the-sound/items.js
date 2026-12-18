@@ -12,6 +12,19 @@
  * Capitals are notation only; the page shows the beat syllable larger and
  * bolder, in lower case. Words chosen to avoid regional differences in
  * rhyme and stress (see the review doc).
+ *
+ * Beat design rules (Dec 18 2026), so the odd word can only be found by ear:
+ *  - all four words in a set share a meaning category or word class, so
+ *    "not an animal" or "not a color" never gives the answer away
+ *    (test_sniff.js cannot check this one; it needs a person);
+ *  - no proper nouns, so no capital letter marks a card;
+ *  - the three matching words share no opening letters that the odd word
+ *    lacks (no be-hind, be-low, be-fore / under);
+ *  - no word appears in more than one Beat set.
+ * SW categories: animals, instruments, vehicles, colors, body states, time
+ * of day, toys, talking verbs, moving verbs, things to watch.
+ * WS categories: action verbs, make-believe verbs, a- words, time words,
+ * position words (two sets), celebrations, joining words.
  */
 window.SNIFF_ITEMS = {
 rhyme: {
@@ -20,9 +33,9 @@ rhyme: {
  C:[["cat","hat","bat","bed"],["pig","wig","dig","sun"],["cake","lake","rake","bike"],["ring","sing","king","bell"],["fish","dish","wish","duck"],["moon","spoon","soon","star"],["hen","ten","pen","cup"],["bee","tree","knee","boat"],["cat","hat","mat","cap"],["bug","rug","mug","bus"],["cake","lake","rake","cape"],["pig","wig","dig","pin"]]
 },
 beat: {
- SW:[["TI-ger","MON-key","RAB-bit","gi-RAFFE"],["AP-ple","LEM-on","CHER-ry","des-SERT"],["HAP-py","FUN-ny","SIL-ly","a-FRAID"],["PUP-py","KIT-ten","BUN-ny","bal-LOON"],["WA-ter","BUT-ter","PA-per","to-DAY"],["YEL-low","PUR-ple","SIL-ver","a-WAY"],["GAR-den","BAS-ket","PIC-nic","a-ROUND"],["TEA-cher","DOC-tor","FAR-mer","be-HIND"],["SPI-der","TUR-tle","ZE-bra","ca-NOE"],["CAN-dy","COO-kie","PIZ-za","sur-PRISE"]],
- WS:[["a-WAY","a-SLEEP","a-LONE","AL-ways"],["to-DAY","to-NIGHT","a-GO","MON-day"],["gi-RAFFE","bal-LOON","ca-NOE","MON-key"],["be-HIND","be-LOW","be-FORE","UN-der"],["for-GET","be-GIN","re-TURN","LIS-ten"],["sur-PRISE","pa-RADE","de-LIGHT","PAR-ty"],["a-ROUND","a-BOUT","a-HEAD","O-ver"],["e-NOUGH","be-CAUSE","un-TIL","MAY-be"]],
- T:[["EL-e-phant","OC-to-pus","CROC-o-dile","go-RIL-la"],["ba-NAN-a","po-TA-to","to-MA-to","BROC-co-li"],["BI-cy-cle","CAM-er-a","FAM-i-ly","to-MOR-row"],["to-MOR-row","to-GETH-er","re-MEM-ber","BEAU-ti-ful"]]
+ SW:[["TI-ger","MON-key","RAB-bit","gi-RAFFE"],["TRUM-pet","BAN-jo","CEL-lo","ka-ZOO"],["TRAC-tor","WAG-on","SCOOT-er","ca-NOE"],["YEL-low","PUR-ple","SIL-ver","ma-ROON"],["HUN-gry","THIR-sty","SLEE-py","a-WAKE"],["MOR-ning","EVE-ning","BED-time","to-NIGHT"],["PUP-pet","MAR-ble","TED-dy","bal-LOON"],["WHIS-per","GIG-gle","MUM-ble","re-PEAT"],["HUR-ry","WAN-der","FOL-low","es-CAPE"],["MOV-ie","STO-ry","PIC-ture","car-TOON"]],
+ WS:[["for-GET","be-GIN","re-TURN","LIS-ten"],["pre-TEND","ex-PLORE","in-VENT","DOO-dle"],["a-WAY","a-SLEEP","a-LONE","AL-ways"],["to-DAY","a-GO","be-FORE","LA-ter"],["be-HIND","be-LOW","a-BOVE","UN-der"],["a-ROUND","be-SIDE","a-CROSS","O-ver"],["sur-PRISE","pa-RADE","de-LIGHT","PAR-ty"],["e-NOUGH","be-CAUSE","un-TIL","MAY-be"]],
+ T:[["EL-e-phant","OC-to-pus","CROC-o-dile","go-RIL-la"],["ba-NAN-a","po-TA-to","to-MA-to","BROC-co-li"],["BI-cy-cle","CAM-er-a","FAM-i-ly","to-MOR-row"],["to-GETH-er","re-MEM-ber","an-OTH-er","BEAU-ti-ful"]]
 },
-proper: ["MON-day"]
+proper: []
 };
