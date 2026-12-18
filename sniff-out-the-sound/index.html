@@ -7,7 +7,7 @@
   <!-- IN DEVELOPMENT (Dec 15 2026): public, searchable and linked from the homepage,
        labelled "In development" in the title, the description and on the page until
        Prof. Gross has approved every item in items.js -->
-  <meta name="description" content="In development: two listening games with Luna the Prosody Pup for children ages 6 to 8. Four words appear and one does not belong: find the word that does not rhyme, or the word with a different beat. Nothing your child chooses is recorded.">
+  <meta name="description" content="In development: two listening games with Luna the Prosody Pup for young readers. Four words appear and one does not belong: find the word that does not rhyme, or the word with a different beat. Nothing your child chooses is recorded.">
   <link rel="canonical" href="https://prosodytrainer.com/sniff-out-the-sound/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#FAF6EF">
@@ -24,6 +24,8 @@
     /* The stress cue for young readers: ordinary spelling, with the beat
        syllable larger and bolder, never capitals (as on /young-readers/). */
     .sn-beat { font-weight: 800; font-size: 1.3em; }
+    /* Rhyme feedback: the rhyming part of each spelling, so letters and sounds can be compared. */
+    .sn-rime { font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .18em; }
 
     .sn-draft { background: #FFFFE5; border: 1px solid #D9D6A1; border-radius: 6px; padding: .8rem 1rem; font-size: 1rem; margin: 1.2rem 0; }
     .sn-pick { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.2rem 0 .4rem; }
@@ -33,6 +35,7 @@
     .sn-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
     .sn-btn[hidden] { display: none; }
     .sn-opts { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; color: var(--ink-soft); font-size: 1rem; }
+    .sn-opts select { font: inherit; font-size: 1rem; min-height: 2.5rem; }
     .sn-opts label { display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; }
     .sn-opts label[hidden] { display: none; }
     .sn-opts input { width: 1.3rem; height: 1.3rem; accent-color: var(--glow-deep); }
@@ -98,7 +101,7 @@
         </div>
         <div class="sn-opts">
           <label><input type="checkbox" id="sn-hear"> Hear the words before answering</label>
-          <label id="sn-l2-wrap" hidden><input type="checkbox" id="sn-l2"> Include three-syllable words</label>
+          <label id="sn-level-wrap" hidden>Words: <select id="sn-level"><option value="2">Two syllables</option><option value="3">Add three syllables</option><option value="4">Long words</option></select></label>
         </div>
 
         <section class="sn-play" id="sn-play" aria-label="Game">
@@ -122,13 +125,23 @@
 
         <div class="sn-note">
           <h2>For grown-ups</h2>
-          <p>Two short listening games for children ages 6 to 8. In <strong>Rhyme</strong>, three words rhyme and
+          <p>Two short listening games for young readers. In <strong>Rhyme</strong>, three words rhyme and
           one does not, and the spelling will not give the answer away: <i>have</i> looks like <i>gave</i> and
-          <i>save</i>, but it does not rhyme with them. In <strong>Beat</strong>, three words share a beat pattern
-          and one does not. After your child answers, the part of each word that carries the beat (the stressed
-          syllable) is shown larger and bolder, and all four words are read aloud.</p>
+          <i>save</i>, but it does not rhyme with them. The words are spoken first; turn off &ldquo;Hear the words
+          before answering&rdquo; to make Rhyme a reading challenge. After your child answers, the rhyming part of
+          each spelling is shown in bold, so the sounds and the letters can be compared. In <strong>Beat</strong>,
+          three words share a beat pattern and one does not, with two-syllable words, three-syllable words or long
+          words. After your child answers, the part of each word that carries the beat (the stressed syllable) is
+          shown larger and bolder, and all four words are read aloud.</p>
           <p>Words that rhyme or are stressed differently in different regions, such as <i>pen</i> and <i>pin</i>
           or <i>police</i>, have been left out on purpose. Nothing your child chooses is recorded or sent anywhere.</p>
+
+          <h2>For teachers and clinicians</h2>
+          <p>These games are for practice. They are not a test of reading, hearing or speech, and they are not a
+          substitute for assessment or treatment by a reading specialist or a speech-language pathologist. The games
+          themselves have not yet been studied as an intervention.</p>
+          <p>The words are spoken and stressed as in American English. Rhyme and stress can differ in other varieties
+          of English.</p>
 
           <h2>Acknowledgements</h2>
           <p>These games are based on the sound categorization (&ldquo;odd word out&rdquo;) task developed by
@@ -187,10 +200,21 @@
       }).join('');
     };
 
+    // After answering in Rhyme: the rhyming part of the spelling in bold, from the
+    // first vowel letter on (or from y where there is no other vowel). In a longer
+    // word, a hyphen marks where the last syllable starts (a-bove).
+    var rimed = function (w) {
+      var parts = w.split('-'), last = parts.pop(), lead = cap(w, parts.join(''));
+      if (!lead) last = plain(w);
+      var m = last.match(/^([^aeiou]*)([aeiou].*)$/i) || last.match(/^(.+?)(y.*)$/i);
+      return m ? lead + m[1] + '<span class="sn-rime">' + m[2] + '</span>' : lead + last;
+    };
+
     var game = 'rhyme', round = [], idx = 0, score = 0, answered = false;
 
     // Rhyme: 2 warm-ups (C1-C8), then 5 from A and 3 from B, shuffled.
-    // Beat: 5 + 5 from the two directions; with three-syllable words, 3 + 3 + all 4 of T.
+    // Beat: 5 + 5 from the two directions; with three-syllable words, 3 + 3 + all 4 of T;
+    // long words, 6 from L + all 4 of T.
     // No word appears twice in a round (so good/food, said/paid and four/door
     // sets that mirror each other never meet). Sets are taken at random,
     // skipping any set that shares a word with one already taken.
@@ -210,7 +234,12 @@
         var warm = pick(I.rhyme.C.slice(0, 8), 2, used);
         return { want: 10, sets: warm.concat(shuffle(pick(I.rhyme.A, 5, used).concat(pick(I.rhyme.B, 3, used)))) };
       }
-      if ($('sn-l2').checked) {
+      var level = $('sn-level').value;
+      if (level === '4') {
+        var t4 = pick(I.beat.T, I.beat.T.length, used);
+        return { want: 6 + I.beat.T.length, sets: shuffle(pick(I.beat.L, 6, used).concat(t4)) };
+      }
+      if (level === '3') {
         var t = pick(I.beat.T, I.beat.T.length, used);
         return { want: 6 + I.beat.T.length, sets: shuffle(pick(I.beat.SW, 3, used).concat(pick(I.beat.WS, 3, used), t)) };
       }
@@ -263,7 +292,7 @@
       if (right) score++;
       cards().forEach(function (c) {
         if (c.dataset.w === odd) c.classList.add('is-odd');
-        if (game === 'beat') c.querySelector('.sn-word').innerHTML = cued(c.dataset.w);
+        c.querySelector('.sn-word').innerHTML = game === 'beat' ? cued(c.dataset.w) : rimed(c.dataset.w);
         c.querySelector('.sn-say').hidden = false;
       });
       if (!right) card.classList.add('is-wrong');
@@ -294,8 +323,8 @@
       game = g;
       $('sn-g-rhyme').setAttribute('aria-pressed', String(g === 'rhyme'));
       $('sn-g-beat').setAttribute('aria-pressed', String(g === 'beat'));
-      $('sn-l2-wrap').hidden = g !== 'beat';
-      $('sn-hear').checked = g === 'beat';   // Rhyme: print first; Beat: hear first
+      $('sn-level-wrap').hidden = g !== 'beat';
+      $('sn-hear').checked = true;   // Both games: hear first; untick for print-only Rhyme
       start();
     }
 
@@ -314,9 +343,9 @@
       $('sn-hear-all').hidden = !hearOK();
       cards().forEach(function (c) { c.querySelector('.sn-say').hidden = !hearOK(); });
     });
-    $('sn-l2').addEventListener('change', start);
+    $('sn-level').addEventListener('change', start);
 
-    window.SNIFF = { build: build, plain: plain, cued: cued, setGame: setGame };   // for the test suite
+    window.SNIFF = { build: build, plain: plain, cued: cued, rimed: rimed, setGame: setGame };   // for the test suite
     setGame('rhyme');
   })();
   </script>
